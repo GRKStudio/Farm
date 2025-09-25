@@ -186,7 +186,7 @@ export default function DashboardInner({ deviceId }: { deviceId: string }) {
           </div>
         </aside>
 
-        {/* Правая колонка: состояния, зоны, графики */}
+        {/* Правая колонка: состояния, зоны, графики  */}
         <div className="smart-grid">
           <section className="smart-card">
             <h1>Состояние</h1>
