@@ -22,8 +22,8 @@ export default function DashboardInner({ deviceId }: { deviceId: string }) {
   const [path, setPath] = useState("/mqtt");
   const [clientId, setClientId] = useState("");
 
-  const [username, setUsername] = useState(() => process.env.NEXT_PUBLIC_MQTT_USERNAME ?? "");
-  const [password, setPassword] = useState(() => process.env.NEXT_PUBLIC_MQTT_PASSWORD ?? "");
+  const [username, setUsername] = useState(() => process.env.NEXT_PUBLIC_MQTT_USERNAME ?? "qwerty123");
+  const [password, setPassword] = useState(() => process.env.NEXT_PUBLIC_MQTT_PASSWORD ?? "Qwerty123");
 
   // Данные интерфейса
   const [series, setSeries] = useState<Series>({});
@@ -165,7 +165,7 @@ export default function DashboardInner({ deviceId }: { deviceId: string }) {
             <div>
               <label>Password</label>
               <input
-                type="password"
+                type="text"
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 placeholder="optional"
@@ -223,3 +223,4 @@ export default function DashboardInner({ deviceId }: { deviceId: string }) {
     </main>
   );
 }
+

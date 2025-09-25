@@ -21,8 +21,8 @@ type MqttCtx = {
   publishCmd: (text: string) => void;
 };
 
-const defaultUsername = process.env.NEXT_PUBLIC_MQTT_USERNAME ?? "";
-const defaultPassword = process.env.NEXT_PUBLIC_MQTT_PASSWORD ?? "";
+const defaultUsername = process.env.NEXT_PUBLIC_MQTT_USERNAME ?? "qwerty123";
+const defaultPassword = process.env.NEXT_PUBLIC_MQTT_PASSWORD ?? "Qwerty123";
 
 const Ctx = createContext<MqttCtx | null>(null);
 
