@@ -49,13 +49,21 @@ export function parseStatusLine(line: string): { zones: ZoneParsed[]; flags: Fla
   // 3) Общие флаги (PUMP/LIGHT/FILL/WATER)
   const flags: FlagsParsed = {};
   const p = /PUMP=(AUTO|ON|OFF)/i.exec(line);
-  if (p) flags.pump = p[1].toUpperCase() as any;
+  if (p) {
+    flags.pump = p[1].toUpperCase() as "AUTO" | "ON" | "OFF";
+  }
   const l = /LIGHT=(AUTO|ON|OFF)/i.exec(line);
-  if (l) flags.light = l[1].toUpperCase() as any;
+  if (l) {
+    flags.light = l[1].toUpperCase() as "AUTO" | "ON" | "OFF";
+  }
   const f = /FILL=(ON|OFF)/i.exec(line);
-  if (f) flags.fill = f[1].toUpperCase() as any;
+  if (f) {
+    flags.fill = f[1].toUpperCase() as "ON" | "OFF";
+  }
   const w = /WATER=(LOW|OK|HIGH)/i.exec(line);
-  if (w) flags.water = w[1].toUpperCase() as any;
+  if (w) {
+    flags.water = w[1].toUpperCase() as "LOW" | "OK" | "HIGH";
+  }
 
   return { zones, flags };
 }
