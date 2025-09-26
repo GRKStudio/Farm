@@ -17,8 +17,8 @@ export default function DashboardInner({ deviceId }: { deviceId: string }) {
   const { status: brokerStatus, topics, messages, connect, disconnect, publishCmd } = useMQTT();
 
   // MQTT (по умолчанию публичный WSS HiveMQ)
-  const [host, setHost] = useState("d1822812.ala.eu-central-1.emqxsl.com");
-  const [port, setPort] = useState("8084");
+  const [host, setHost] = useState("m7.wqtt.ru");
+  const [port, setPort] = useState("20879");
   const [path, setPath] = useState("/mqtt");
   const [clientId, setClientId] = useState("");
 
