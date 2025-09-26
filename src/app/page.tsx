@@ -32,8 +32,8 @@ export default function Home() {
       <div className="pointer-events-none absolute inset-y-0 left-1/2 hidden w-[640px] -translate-x-1/2 rounded-full bg-[radial-gradient(circle,_rgba(56,189,248,0.4),_transparent_70%)] blur-3xl lg:block" />
 
       <div className="relative mx-auto flex min-h-screen w-full max-w-6xl flex-col items-center gap-16 px-6 py-20 md:py-24 lg:flex-row lg:items-center lg:justify-between lg:gap-20">
-        <section className="flex w-full max-w-xl flex-1 flex-col gap-8 text-center lg:text-left">
-          <div className="space-y-4">
+                <section className="flex w-full max-w-xl flex-1 flex-col gap-8 text-center lg:text-left">
+          <div className="flex flex-col items-center gap-3 sm:flex-row sm:items-center sm:gap-5 lg:items-baseline">
             <span className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/5 px-4 py-2 text-sm text-slate-200/80 backdrop-blur">
               <span className="h-2 w-2 rounded-full bg-emerald-400" />
               Платформа A-Farm на связи
@@ -45,7 +45,7 @@ export default function Home() {
                 "Контроль, аналитика и автоматизация",
               ]}
               textColors={["#f8fafc", "#7dd3fc", "#e2e8f0"]}
-              className="text-4xl font-bold leading-tight tracking-tight sm:text-5xl lg:text-6xl"
+              className="text-4xl font-bold leading-tight tracking-tight text-center sm:text-left sm:text-5xl lg:text-6xl"
               pauseDuration={2600}
             />
           </div>
@@ -115,3 +115,4 @@ export default function Home() {
     </main>
   );
 }
+
