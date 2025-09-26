@@ -1,4 +1,4 @@
-// app/d/[deviceId]/DashboardInner.tsx
+﻿// app/d/[deviceId]/DashboardInner.tsx
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
@@ -22,8 +22,8 @@ export default function DashboardInner({ deviceId }: { deviceId: string }) {
   const [path, setPath] = useState("/mqtt");
   const [clientId, setClientId] = useState("");
 
-  const [username, setUsername] = useState(() => process.env.NEXT_PUBLIC_MQTT_USERNAME ?? "qwerty123");
-  const [password, setPassword] = useState(() => process.env.NEXT_PUBLIC_MQTT_PASSWORD ?? "Qwerty123");
+  const [username, setUsername] = useState(() => process.env.NEXT_PUBLIC_MQTT_USERNAME ?? "u_26BACK");
+  const [password, setPassword] = useState(() => process.env.NEXT_PUBLIC_MQTT_PASSWORD ?? "cUBaMYlK");
 
   // Данные интерфейса
   const [series, setSeries] = useState<Series>({});
