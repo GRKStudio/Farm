@@ -16,7 +16,7 @@ import {
   useRef,
   RefObject,
 } from "react";
-import type { CSSProperties } from "react";
+import type { CSSProperties, RefAttributes } from "react";
 
 export interface CardProps extends HTMLAttributes<HTMLDivElement> {
   customClass?: string;
@@ -53,6 +53,7 @@ export const Card = forwardRef<HTMLDivElement, CardProps>(
 Card.displayName = "Card";
 
 type CardRef = RefObject<HTMLDivElement | null>;
+type CardElement = ReactElement<CardProps & RefAttributes<HTMLDivElement>>;
 
 type Slot = {
   x: number;
@@ -270,19 +271,22 @@ export function CardSwap({
     config.ease,
   ]);
 
-  const renderedChildren = childArray.map((child, index) =>
-    isValidElement<CardProps>(child)
-      ? cloneElement(child, {
-          key: index,
-          ref: refs[index],
-          style: { width, height, ...(child.props.style ?? {}) },
-          onClick: (event) => {
-            child.props.onClick?.(event);
-            onCardClick?.(index);
-          },
-        })
-      : child,
-  );
+  const renderedChildren = childArray.map((child, index) => {
+    if (!isValidElement<CardProps>(child)) {
+      return child;
+    }
+
+    const typedChild = child as CardElement;
+
+    return cloneElement<CardProps & RefAttributes<HTMLDivElement>>(typedChild, {
+      ref: refs[index],
+      style: { width, height, ...(typedChild.props.style ?? {}) },
+      onClick: (event) => {
+        typedChild.props.onClick?.(event);
+        onCardClick?.(index);
+      },
+    });
+  });
 
   return (
     <div
@@ -299,3 +303,9 @@ export function CardSwap({
 }
 
 export default CardSwap;
+
+
+
+
+
+
