@@ -133,7 +133,7 @@ export function CardSwap({
   );
 
   const timelineRef = useRef<gsap.core.Timeline | null>(null);
-  const intervalRef = useRef<number>();
+  const intervalRef = useRef<number | null>(null);
   const containerRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
@@ -299,4 +299,3 @@ export function CardSwap({
 }
 
 export default CardSwap;
-
