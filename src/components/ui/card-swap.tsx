@@ -52,7 +52,7 @@ export const Card = forwardRef<HTMLDivElement, CardProps>(
 );
 Card.displayName = "Card";
 
-type CardRef = RefObject<HTMLDivElement>;
+type CardRef = RefObject<HTMLDivElement | null>;
 
 type Slot = {
   x: number;
@@ -299,3 +299,4 @@ export function CardSwap({
 }
 
 export default CardSwap;
+
