@@ -4,7 +4,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { useMQTT } from "@/components/MQTTProvider";
 import TelemetryChart from "@/components/TelemetryChart";
-import MagicBento from "@/components/MagicBento";
 import Zones from "@/components/Zones";
 import {
   parseStatusLine,
@@ -106,9 +105,6 @@ export default function DashboardInner({ deviceId }: { deviceId: string }) {
 
   return (
     <main className="smart-wrap">
-      <div className="mb-10 overflow-hidden rounded-[32px] border border-white/10 bg-[#060010]/60 p-4 shadow-[0_24px_60px_rgba(8,16,32,0.45)] backdrop-blur">
-        <MagicBento enableSpotlight enableBorderGlow enableTilt enableMagnetism glowColor="77, 163, 255" />
-      </div>
       <section className="smart-grid smart-grid-cols">
         {/* Левая колонка: подключение */}
         <aside className="smart-card">
@@ -227,5 +223,4 @@ export default function DashboardInner({ deviceId }: { deviceId: string }) {
     </main>
   );
 }
-
 
