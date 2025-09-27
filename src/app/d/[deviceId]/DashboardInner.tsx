@@ -1,10 +1,11 @@
 ﻿// app/d/[deviceId]/DashboardInner.tsx
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useMQTT } from "@/components/MQTTProvider";
 import TelemetryChart from "@/components/TelemetryChart";
 import Zones from "@/components/Zones";
+import { MagicBentoCard, MagicBentoSpotlight } from "@/components/MagicBento";
 import {
   parseStatusLine,
   type ZonesMap,
@@ -29,6 +30,7 @@ export default function DashboardInner({ deviceId }: { deviceId: string }) {
   const [series, setSeries] = useState<Series>({});
   const [zones, setZones] = useState<ZonesMap>(new Map());
   const [flags, setFlags] = useState<{ pump?: string; light?: string; fill?: string; water?: string }>({});
+  const bentoRef = useRef<HTMLDivElement | null>(null);
 
   // Статус брокера (бейдж)
   const brokerBadge = useMemo(() => {
@@ -105,121 +107,144 @@ export default function DashboardInner({ deviceId }: { deviceId: string }) {
 
   return (
     <main className="smart-wrap">
-      <section className="smart-grid smart-grid-cols">
-        {/* Левая колонка: подключение */}
-        <aside className="smart-card">
-          <h1>Устройство</h1>
-          <div className="smart-badge">DeviceID: <code>{deviceId}</code></div>
+      <div className="bento-section" ref={bentoRef}>
+        <MagicBentoSpotlight gridRef={bentoRef} cardSelector=".magic-bento-card" />
+        <section className="smart-grid smart-grid-cols">
+          {/* Левая колонка: подключение */}
+          <MagicBentoCard
+            as="aside"
+            className="smart-card magic-bento-card card--border-glow"
+            enableTilt={false}
+            enableMagnetism={false}
+          >
+            <h1>Устройство</h1>
+            <div className="smart-badge">DeviceID: <code>{deviceId}</code></div>
 
-          <div className="smart-row" style={{ marginTop: 10 }}>
-            <a href="/login">
-              <button className="smart-secondary">Сменить устройство</button>
-            </a>
-            <button
-              className="smart-secondary"
-              onClick={() => {
-                document.cookie = "deviceId=; Max-Age=0; path=/";
-                location.href = "/login";
-              }}
+            <div className="smart-row" style={{ marginTop: 10 }}>
+              <a href="/login">
+                <button className="smart-secondary">Сменить устройство</button>
+              </a>
+              <button
+                className="smart-secondary"
+                onClick={() => {
+                  document.cookie = "deviceId=; Max-Age=0; path=/";
+                  location.href = "/login";
+                }}
+              >
+                Забыть cookie
+              </button>
+            </div>
+
+            <h2 style={{ marginTop: 18 }}>MQTT</h2>
+            <div className="smart-row">
+              <div>
+                <label>Host</label>
+                <input value={host} onChange={(e) => setHost(e.target.value)} />
+              </div>
+              <div>
+                <label>WSS порт</label>
+                <input value={port} onChange={(e) => setPort(e.target.value)} />
+              </div>
+            </div>
+
+            <div className="smart-row">
+              <div>
+                <label>Путь</label>
+                <input value={path} onChange={(e) => setPath(e.target.value)} />
+              </div>
+              <div>
+                <label>Client ID</label>
+                <input
+                  value={clientId}
+                  onChange={(e) => setClientId(e.target.value)}
+                  placeholder="auto"
+                />
+              </div>
+            </div>
+
+            <div className="smart-row">
+              <div>
+                <label>Username</label>
+                <input
+                  value={username}
+                  onChange={(e) => setUsername(e.target.value)}
+                  placeholder="optional"
+                />
+              </div>
+              <div>
+                <label>Password</label>
+                <input
+                  type="text"
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  placeholder="optional"
+                  autoComplete="current-password"
+                />
+              </div>
+            </div>
+            <div className="smart-row" style={{ marginTop: 8 }}>
+              <button onClick={handleConnect}>Подключиться</button>
+              <button className="smart-secondary" onClick={handleDisconnect}>Отключиться</button>
+            </div>
+
+            <div style={{ marginTop: 10 }}>{brokerBadge}</div>
+            <div style={{ marginTop: 8 }}>{flagBadges}</div>
+
+            <div className="smart-pill" style={{ marginTop: 10 }}>
+              Топики: <code>{topics.cmd} ⇄ {topics.status}</code>
+            </div>
+          </MagicBentoCard>
+
+          {/* Правая колонка: состояния, зоны, графики  */}
+          <div className="smart-grid">
+            <MagicBentoCard
+              as="section"
+              className="smart-card magic-bento-card card--border-glow"
+              enableTilt={false}
+              enableMagnetism={false}
             >
-              Забыть cookie
-            </button>
+              <h1>Состояние</h1>
+              <div className="smart-row" style={{ marginBottom: 8 }}>
+                <button onClick={sendShow}>SHOW</button>
+                <button className="smart-secondary" onClick={() => sendLight("ON")}>LIGHT ON</button>
+                <button className="smart-secondary" onClick={() => sendLight("AUTO")}>LIGHT AUTO</button>
+                <button className="smart-secondary" onClick={() => sendPump("AUTO")}>PUMP AUTO</button>
+                <button className="smart-secondary" onClick={() => sendPump("ON")}>PUMP ON</button>
+                <button className="smart-secondary" onClick={() => sendPump("OFF")}>PUMP OFF</button>
+                <ClearLogBtn />
+              </div>
+
+              <div className="smart-status">
+                {messages.length
+                  ? messages.map((m) =>
+                      `[${new Date(m.ts).toLocaleTimeString()}] ${m.topic}: ${m.text}`
+                    ).join("")
+                  : "— нет данных —"}
+              </div>
+            </MagicBentoCard>
+
+            <MagicBentoCard
+              as="section"
+              className="smart-card magic-bento-card card--border-glow"
+              enableTilt={false}
+              enableMagnetism={false}
+            >
+              <h1>Зоны & Пороги</h1>
+              <Zones zones={zones} />
+            </MagicBentoCard>
+
+            <MagicBentoCard
+              as="section"
+              className="smart-card magic-bento-card card--border-glow"
+              enableTilt={false}
+              enableMagnetism={false}
+            >
+              <h1>Графики влажности</h1>
+              <TelemetryChart series={series} />
+            </MagicBentoCard>
           </div>
-
-          <h2 style={{ marginTop: 18 }}>MQTT</h2>
-          <div className="smart-row">
-            <div>
-              <label>Host</label>
-              <input value={host} onChange={(e) => setHost(e.target.value)} />
-            </div>
-            <div>
-              <label>WSS порт</label>
-              <input value={port} onChange={(e) => setPort(e.target.value)} />
-            </div>
-          </div>
-
-          <div className="smart-row">
-            <div>
-              <label>Путь</label>
-              <input value={path} onChange={(e) => setPath(e.target.value)} />
-            </div>
-            <div>
-              <label>Client ID</label>
-              <input
-                value={clientId}
-                onChange={(e) => setClientId(e.target.value)}
-                placeholder="auto"
-              />
-            </div>
-          </div>
-
-          <div className="smart-row">
-            <div>
-              <label>Username</label>
-              <input
-                value={username}
-                onChange={(e) => setUsername(e.target.value)}
-                placeholder="optional"
-              />
-            </div>
-            <div>
-              <label>Password</label>
-              <input
-                type="text"
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                placeholder="optional"
-                autoComplete="current-password"
-              />
-            </div>
-          </div>
-          <div className="smart-row" style={{ marginTop: 8 }}>
-            <button onClick={handleConnect}>Подключиться</button>
-            <button className="smart-secondary" onClick={handleDisconnect}>Отключиться</button>
-          </div>
-
-          <div style={{ marginTop: 10 }}>{brokerBadge}</div>
-          <div style={{ marginTop: 8 }}>{flagBadges}</div>
-
-          <div className="smart-pill" style={{ marginTop: 10 }}>
-            Топики: <code>{topics.cmd} ⇄ {topics.status}</code>
-          </div>
-        </aside>
-
-        {/* Правая колонка: состояния, зоны, графики  */}
-        <div className="smart-grid">
-          <section className="smart-card">
-            <h1>Состояние</h1>
-            <div className="smart-row" style={{ marginBottom: 8 }}>
-              <button onClick={sendShow}>SHOW</button>
-              <button className="smart-secondary" onClick={() => sendLight("ON")}>LIGHT ON</button>
-              <button className="smart-secondary" onClick={() => sendLight("AUTO")}>LIGHT AUTO</button>
-              <button className="smart-secondary" onClick={() => sendPump("AUTO")}>PUMP AUTO</button>
-              <button className="smart-secondary" onClick={() => sendPump("ON")}>PUMP ON</button>
-              <button className="smart-secondary" onClick={() => sendPump("OFF")}>PUMP OFF</button>
-              <ClearLogBtn />
-            </div>
-
-            <div className="smart-status">
-              {messages.length
-                ? messages.map((m) =>
-                    `[${new Date(m.ts).toLocaleTimeString()}] ${m.topic}: ${m.text}`
-                  ).join("\n")
-                : "— нет данных —"}
-            </div>
-          </section>
-
-          <section className="smart-card">
-            <h1>Зоны & Пороги</h1>
-            <Zones zones={zones} />
-          </section>
-
-          <section className="smart-card">
-            <h1>Графики влажности</h1>
-            <TelemetryChart series={series} />
-          </section>
-        </div>
-      </section>
+        </section>
+      </div>
     </main>
   );
 }

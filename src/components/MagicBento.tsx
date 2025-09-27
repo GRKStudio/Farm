@@ -104,7 +104,11 @@ const updateCardGlowProperties = (card: HTMLElement, mouseX: number, mouseY: num
   card.style.setProperty('--glow-radius', `${radius}px`);
 };
 
-const ParticleCard: React.FC<{
+type MagicBentoElementTag = 'div' | 'section' | 'aside' | 'article';
+
+type BaseHtmlProps = Omit<React.HTMLAttributes<HTMLElement>, 'className' | 'style' | 'children'>;
+
+interface ParticleCardProps extends BaseHtmlProps {
   children: React.ReactNode;
   className?: string;
   disableAnimations?: boolean;
@@ -114,7 +118,10 @@ const ParticleCard: React.FC<{
   enableTilt?: boolean;
   clickEffect?: boolean;
   enableMagnetism?: boolean;
-}> = ({
+  as?: MagicBentoElementTag;
+}
+
+const ParticleCard = React.forwardRef<HTMLElement, ParticleCardProps>(({ 
   children,
   className = '',
   disableAnimations = false,
@@ -123,15 +130,27 @@ const ParticleCard: React.FC<{
   glowColor = DEFAULT_GLOW_COLOR,
   enableTilt = true,
   clickEffect = false,
-  enableMagnetism = false
-}) => {
-  const cardRef = useRef<HTMLDivElement>(null);
+  enableMagnetism = false,
+  as = 'div',
+  ...rest
+}, forwardedRef) => {
+  const cardRef = useRef<HTMLElement | null>(null);
   const particlesRef = useRef<HTMLDivElement[]>([]);
   const timeoutsRef = useRef<NodeJS.Timeout[]>([]);
   const isHoveredRef = useRef(false);
   const memoizedParticles = useRef<HTMLDivElement[]>([]);
   const particlesInitialized = useRef(false);
   const magnetismAnimationRef = useRef<gsap.core.Tween | null>(null);
+
+  const setRef = useCallback((node: HTMLElement | null) => {
+    cardRef.current = node;
+
+    if (typeof forwardedRef === 'function') {
+      forwardedRef(node);
+    } else if (forwardedRef && 'current' in forwardedRef) {
+      (forwardedRef as React.MutableRefObject<HTMLElement | null>).current = node;
+    }
+  }, [forwardedRef]);
 
   const initializeParticles = useCallback(() => {
     if (particlesInitialized.current || !cardRef.current) return;
@@ -340,16 +359,19 @@ const ParticleCard: React.FC<{
     };
   }, [animateParticles, clearAllParticles, disableAnimations, enableTilt, enableMagnetism, clickEffect, glowColor]);
 
-  return (
-    <div
-      ref={cardRef}
-      className={`${className} particle-container`}
-      style={{ ...style, position: 'relative', overflow: 'hidden' }}
-    >
-      {children}
-    </div>
+  return React.createElement(
+    as,
+    {
+      ...rest,
+      ref: setRef,
+      className: `${className} particle-container`,
+      style: { ...style, position: 'relative', overflow: 'hidden' }
+    },
+    children
   );
-};
+});
+
+ParticleCard.displayName = 'ParticleCard';
 
 const GlobalSpotlight: React.FC<{
   gridRef: React.RefObject<HTMLDivElement | null>;
@@ -357,12 +379,14 @@ const GlobalSpotlight: React.FC<{
   enabled?: boolean;
   spotlightRadius?: number;
   glowColor?: string;
+  cardSelector?: string;
 }> = ({
   gridRef,
   disableAnimations = false,
   enabled = true,
   spotlightRadius = DEFAULT_SPOTLIGHT_RADIUS,
-  glowColor = DEFAULT_GLOW_COLOR
+  glowColor = DEFAULT_GLOW_COLOR,
+  cardSelector = '.card'
 }) => {
   const spotlightRef = useRef<HTMLDivElement | null>(null);
   const isInsideSection = useRef(false);
@@ -403,7 +427,7 @@ const GlobalSpotlight: React.FC<{
         rect && e.clientX >= rect.left && e.clientX <= rect.right && e.clientY >= rect.top && e.clientY <= rect.bottom;
 
       isInsideSection.current = mouseInside || false;
-      const cards = gridRef.current.querySelectorAll('.card');
+      const cards = gridRef.current.querySelectorAll(cardSelector);
 
       if (!mouseInside) {
         gsap.to(spotlightRef.current, {
@@ -464,7 +488,7 @@ const GlobalSpotlight: React.FC<{
 
     const handleMouseLeave = () => {
       isInsideSection.current = false;
-      gridRef.current?.querySelectorAll('.card').forEach(card => {
+      gridRef.current?.querySelectorAll(cardSelector).forEach(card => {
         (card as HTMLElement).style.setProperty('--glow-intensity', '0');
       });
       if (spotlightRef.current) {
@@ -484,7 +508,7 @@ const GlobalSpotlight: React.FC<{
       document.removeEventListener('mouseleave', handleMouseLeave);
       spotlightRef.current?.parentNode?.removeChild(spotlightRef.current);
     };
-  }, [gridRef, disableAnimations, enabled, spotlightRadius, glowColor]);
+  }, [gridRef, disableAnimations, enabled, spotlightRadius, glowColor, cardSelector]);
 
   return null;
 };
@@ -492,8 +516,9 @@ const GlobalSpotlight: React.FC<{
 const BentoCardGrid: React.FC<{
   children: React.ReactNode;
   gridRef?: React.RefObject<HTMLDivElement | null>;
-}> = ({ children, gridRef }) => (
-  <div className="card-grid bento-section" ref={gridRef}>
+  className?: string;
+}> = ({ children, gridRef, className = 'card-grid bento-section' }) => (
+  <div className={className} ref={gridRef}>
     {children}
   </div>
 );
@@ -705,3 +730,4 @@ const MagicBento: React.FC<BentoProps> = ({
 };
 
 export default MagicBento;
+export { ParticleCard as MagicBentoCard, GlobalSpotlight as MagicBentoSpotlight };
