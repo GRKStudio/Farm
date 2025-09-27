@@ -1,11 +1,11 @@
 ﻿// app/d/[deviceId]/DashboardInner.tsx
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useMQTT } from "@/components/MQTTProvider";
 import TelemetryChart from "@/components/TelemetryChart";
 import Zones from "@/components/Zones";
-import { MagicBentoCard, MagicBentoSpotlight } from "@/components/MagicBento";
+import { MagicBentoCard } from "@/components/MagicBento";
 import {
   parseStatusLine,
   type ZonesMap,
@@ -30,7 +30,6 @@ export default function DashboardInner({ deviceId }: { deviceId: string }) {
   const [series, setSeries] = useState<Series>({});
   const [zones, setZones] = useState<ZonesMap>(new Map());
   const [flags, setFlags] = useState<{ pump?: string; light?: string; fill?: string; water?: string }>({});
-  const bentoRef = useRef<HTMLDivElement | null>(null);
 
   // Статус брокера (бейдж)
   const brokerBadge = useMemo(() => {
@@ -107,8 +106,7 @@ export default function DashboardInner({ deviceId }: { deviceId: string }) {
 
   return (
     <main className="smart-wrap">
-      <div className="bento-section" ref={bentoRef}>
-        <MagicBentoSpotlight gridRef={bentoRef} cardSelector=".magic-bento-card" />
+      <div className="bento-section">
         <section className="smart-grid smart-grid-cols">
           {/* Левая колонка: подключение */}
           <MagicBentoCard
