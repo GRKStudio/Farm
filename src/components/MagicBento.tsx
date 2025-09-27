@@ -403,11 +403,11 @@ const GlobalSpotlight: React.FC<{
       border-radius: 50%;
       pointer-events: none;
       background: radial-gradient(circle,
-        rgba(${glowColor}, 0.15) 0%,
-        rgba(${glowColor}, 0.08) 15%,
-        rgba(${glowColor}, 0.04) 25%,
-        rgba(${glowColor}, 0.02) 40%,
-        rgba(${glowColor}, 0.01) 65%,
+        rgba(${glowColor}, 0.08) 0%,
+        rgba(${glowColor}, 0.04) 15%,
+        rgba(${glowColor}, 0.02) 25%,
+        rgba(${glowColor}, 0.01) 40%,
+        rgba(${glowColor}, 0.005) 65%,
         transparent 70%
       );
       z-index: 200;
@@ -474,9 +474,9 @@ const GlobalSpotlight: React.FC<{
 
       const targetOpacity =
         minDistance <= proximity
-          ? 0.8
+          ? 0.45
           : minDistance <= fadeDistance
-            ? ((fadeDistance - minDistance) / (fadeDistance - proximity)) * 0.8
+            ? ((fadeDistance - minDistance) / (fadeDistance - proximity)) * 0.45
             : 0;
 
       gsap.to(spotlightRef.current, {
