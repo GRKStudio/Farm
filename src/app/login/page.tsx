@@ -1,11 +1,13 @@
 "use client";
 import { useRouter } from "next/navigation";
-import { useEffect, useState } from "react";
-import { MagicBentoCard } from "@/components/MagicBento";
+import { useEffect, useRef, useState } from "react";
+import { MagicBentoCard, MagicBentoSpotlight } from "@/components/MagicBento";
 
 export default function LoginPage() {
   const r = useRouter();
   const [deviceId, setDeviceId] = useState("");
+  const bentoRef = useRef<HTMLDivElement | null>(null);
+
   useEffect(() => {
     const cookie = document.cookie.split("; ").find(s => s.startsWith("deviceId="));
     if (cookie) setDeviceId(decodeURIComponent(cookie.split("=")[1]));
@@ -18,7 +20,8 @@ export default function LoginPage() {
 
   return (
     <main className="smart-wrap">
-      <div className="bento-section">
+      <div className="bento-section" ref={bentoRef}>
+        <MagicBentoSpotlight gridRef={bentoRef} cardSelector=".magic-bento-card" />
         <MagicBentoCard
           as="section"
           className="smart-card magic-bento-card card--border-glow"
