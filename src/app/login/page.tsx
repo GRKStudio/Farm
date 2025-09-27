@@ -25,7 +25,6 @@ export default function LoginPage() {
         <MagicBentoCard
           as="section"
           className="smart-card magic-bento-card card--border-glow"
-          enableSpotlight={false}
           enableTilt={false}
           enableMagnetism={false}
           clickEffect={true}
