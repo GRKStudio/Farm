@@ -116,6 +116,7 @@ export default function DashboardInner({ deviceId }: { deviceId: string }) {
             className="smart-card magic-bento-card card--border-glow"
             enableTilt={false}
             enableMagnetism={false}
+            clickEffect={true}
           >
             <h1>Устройство</h1>
             <div className="smart-badge">DeviceID: <code>{deviceId}</code></div>

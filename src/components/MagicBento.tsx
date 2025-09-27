@@ -26,9 +26,9 @@ export interface BentoProps {
   enableMagnetism?: boolean;
 }
 
-const DEFAULT_PARTICLE_COUNT = 12;
+const DEFAULT_PARTICLE_COUNT = 24;
 const DEFAULT_SPOTLIGHT_RADIUS = 300;
-const DEFAULT_GLOW_COLOR = '132, 0, 255';
+const DEFAULT_GLOW_COLOR = '19, 150, 215';
 const MOBILE_BREAKPOINT = 768;
 
 const cardData: BentoCardProps[] = [

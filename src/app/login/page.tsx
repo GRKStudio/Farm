@@ -27,6 +27,7 @@ export default function LoginPage() {
           className="smart-card magic-bento-card card--border-glow"
           enableTilt={false}
           enableMagnetism={false}
+          clickEffect={true}
         >
           <h1>Подключить устройство</h1>
           <p className="smart-pill">Введите DeviceID вашего ESP32. Мы запомним его в cookie и перейдём на страницу устройства.</p>
