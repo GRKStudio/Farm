@@ -119,7 +119,6 @@ interface ParticleCardProps extends BaseHtmlProps {
   clickEffect?: boolean;
   enableMagnetism?: boolean;
   as?: MagicBentoElementTag;
-  spotlightRadius?: number;
 }
 
 const ParticleCard = React.forwardRef<HTMLElement, ParticleCardProps>(({ 
@@ -133,7 +132,6 @@ const ParticleCard = React.forwardRef<HTMLElement, ParticleCardProps>(({
   clickEffect = false,
   enableMagnetism = false,
   as = 'div',
-  spotlightRadius = DEFAULT_SPOTLIGHT_RADIUS,
   ...rest
 }, forwardedRef) => {
   const cardRef = useRef<HTMLElement | null>(null);
@@ -232,11 +230,6 @@ const ParticleCard = React.forwardRef<HTMLElement, ParticleCardProps>(({
       isHoveredRef.current = true;
       animateParticles();
 
-      const rect = element.getBoundingClientRect();
-      const centerX = rect.left + rect.width / 2;
-      const centerY = rect.top + rect.height / 2;
-      updateCardGlowProperties(element, centerX, centerY, 0.6, spotlightRadius);
-
       if (enableTilt) {
         gsap.to(element, {
           rotateX: 5,
@@ -269,11 +262,11 @@ const ParticleCard = React.forwardRef<HTMLElement, ParticleCardProps>(({
           ease: 'power2.out'
         });
       }
-
-      element.style.setProperty('--glow-intensity', '0');
     };
 
     const handleMouseMove = (e: MouseEvent) => {
+      if (!enableTilt && !enableMagnetism) return;
+
       const rect = element.getBoundingClientRect();
       const x = e.clientX - rect.left;
       const y = e.clientY - rect.top;
@@ -304,8 +297,6 @@ const ParticleCard = React.forwardRef<HTMLElement, ParticleCardProps>(({
           ease: 'power2.out'
         });
       }
-
-      updateCardGlowProperties(element, e.clientX, e.clientY, 1, spotlightRadius);
     };
 
     const handleClick = (e: MouseEvent) => {
@@ -366,7 +357,7 @@ const ParticleCard = React.forwardRef<HTMLElement, ParticleCardProps>(({
       element.removeEventListener('click', handleClick);
       clearAllParticles();
     };
-  }, [animateParticles, clearAllParticles, disableAnimations, enableTilt, enableMagnetism, clickEffect, glowColor, spotlightRadius]);
+  }, [animateParticles, clearAllParticles, disableAnimations, enableTilt, enableMagnetism, clickEffect, glowColor]);
 
   return React.createElement(
     as,
@@ -412,11 +403,11 @@ const GlobalSpotlight: React.FC<{
       border-radius: 50%;
       pointer-events: none;
       background: radial-gradient(circle,
-        rgba(${glowColor}, 0.08) 0%,
-        rgba(${glowColor}, 0.04) 15%,
-        rgba(${glowColor}, 0.02) 25%,
-        rgba(${glowColor}, 0.01) 40%,
-        rgba(${glowColor}, 0.005) 65%,
+        rgba(${glowColor}, 0.15) 0%,
+        rgba(${glowColor}, 0.08) 15%,
+        rgba(${glowColor}, 0.04) 25%,
+        rgba(${glowColor}, 0.02) 40%,
+        rgba(${glowColor}, 0.01) 65%,
         transparent 70%
       );
       z-index: 200;
@@ -483,9 +474,9 @@ const GlobalSpotlight: React.FC<{
 
       const targetOpacity =
         minDistance <= proximity
-          ? 0.45
+          ? 0.8
           : minDistance <= fadeDistance
-            ? ((fadeDistance - minDistance) / (fadeDistance - proximity)) * 0.45
+            ? ((fadeDistance - minDistance) / (fadeDistance - proximity)) * 0.8
             : 0;
 
       gsap.to(spotlightRef.current, {
@@ -583,8 +574,7 @@ const MagicBento: React.FC<BentoProps> = ({
             className: baseClassName,
             style: {
               backgroundColor: card.color,
-              '--glow-color': glowColor,
-              '--glow-radius': `${spotlightRadius}px`
+              '--glow-color': glowColor
             } as React.CSSProperties
           };
 
@@ -599,7 +589,6 @@ const MagicBento: React.FC<BentoProps> = ({
                 enableTilt={enableTilt}
                 clickEffect={clickEffect}
                 enableMagnetism={enableMagnetism}
-                spotlightRadius={spotlightRadius}
               >
                 <div className="card__header">
                   <div className="card__label">{card.label}</div>
@@ -650,8 +639,6 @@ const MagicBento: React.FC<BentoProps> = ({
                       ease: 'power2.out'
                     });
                   }
-
-                  updateCardGlowProperties(el, e.clientX, e.clientY, 1, spotlightRadius);
                 };
 
                 const handleMouseLeave = () => {
@@ -674,8 +661,6 @@ const MagicBento: React.FC<BentoProps> = ({
                       ease: 'power2.out'
                     });
                   }
-
-                  el.style.setProperty('--glow-intensity', '0');
                 };
 
                 const handleClick = (e: MouseEvent) => {
