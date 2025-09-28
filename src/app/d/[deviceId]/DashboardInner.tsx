@@ -31,6 +31,7 @@ export default function DashboardInner({ deviceId }: { deviceId: string }) {
   const [zones, setZones] = useState<ZonesMap>(new Map());
   const [flags, setFlags] = useState<{ pump?: string; light?: string; fill?: string; water?: string }>({});
   const bentoRef = useRef<HTMLDivElement | null>(null);
+  const autoConnectDeviceRef = useRef<string | null>(null);
 
   // Статус брокера (бейдж)
   const brokerBadge = useMemo(() => {
@@ -73,6 +74,24 @@ export default function DashboardInner({ deviceId }: { deviceId: string }) {
     // обновление флагов
     if (f.pump || f.light || f.fill || f.water) setFlags(f);
   }, [messages, topics.status]);
+
+  // Автоподключение при первом открытии страницы
+  useEffect(() => {
+    if (!deviceId) return;
+    if (autoConnectDeviceRef.current === deviceId) return;
+
+    autoConnectDeviceRef.current = deviceId;
+
+    connect({
+      host,
+      port,
+      path,
+      clientId,
+      deviceId,
+      username,
+      password,
+    });
+  }, [connect, deviceId, host, port, path, clientId, username, password]);
 
   // Действия
   const handleConnect = () => connect({ host, port, path, clientId, deviceId, username, password });
