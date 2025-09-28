@@ -12,8 +12,6 @@ import {
   type ZoneState,
 } from "@/lib/telemetry";
 
-type Series = Record<string, { ts: number; v: number }[]>;
-
 export default function DashboardInner({ deviceId }: { deviceId: string }) {
   const { status: brokerStatus, topics, messages, connect, disconnect, publishCmd } = useMQTT();
 
@@ -27,11 +25,88 @@ export default function DashboardInner({ deviceId }: { deviceId: string }) {
   const [password, setPassword] = useState(() => process.env.NEXT_PUBLIC_MQTT_PASSWORD ?? "cUBaMYlK");
 
   // Данные интерфейса
-  const [series, setSeries] = useState<Series>({});
+  const [series, setSeries] = useState<Record<string, { ts: number; v: number }[]>>({});
   const [zones, setZones] = useState<ZonesMap>(new Map());
   const [flags, setFlags] = useState<{ pump?: string; light?: string; fill?: string; water?: string }>({});
   const bentoRef = useRef<HTMLDivElement | null>(null);
   const autoConnectDeviceRef = useRef<string | null>(null);
+
+const INGEST_QS_TOKEN = "<тот же токен либо публичный вариант>";
+
+type Point = { ts: number; v: number };
+type Series = Record<string, Point[]>;
+
+const hoursToLoad = 24;
+
+useEffect(() => {
+  let abort = false;
+  (async () => {
+    if (!deviceId) return;
+    try {
+      const r = await fetch(`/api/history?deviceId=${encodeURIComponent(deviceId)}&hours=${hoursToLoad}`);
+      const j = await r.json();
+      if (!abort && j?.ok && j.series) {
+        setSeries(j.series as Series);
+      }
+    } catch {}
+  })();
+  return () => { abort = true; };
+}, [deviceId]);
+
+// ---- буфер веб-ингеста ----
+const ingestBufferRef = useRef<{ sensor: string; ts: number; v: number }[]>([]);
+const ingestTimerRef = useRef<number | null>(null);
+
+function enqueueIngest(payloadPoints: { sensor: string; ts: number; v: number }[]) {
+  ingestBufferRef.current.push(...payloadPoints);
+  if (!ingestTimerRef.current) {
+    ingestTimerRef.current = window.setTimeout(() => {
+      const points = ingestBufferRef.current.splice(0, ingestBufferRef.current.length);
+      if (!points.length) { ingestTimerRef.current = null; return; }
+
+      const body = JSON.stringify({ deviceId, points });
+      const url = `/api/mqtt-ingest?token=${encodeURIComponent(INGEST_QS_TOKEN)}`;
+
+      const ok = navigator.sendBeacon(url, new Blob([body], { type: "application/json" }));
+      if (!ok) {
+        fetch(url, { method: "POST", headers: { "content-type": "application/json" }, body }).catch(() => {});
+      }
+      ingestTimerRef.current = null;
+    }, 2000);
+  }
+}
+
+// ---- единая обработка парснутого статуса ----
+function handleParsedStatus(parsed: { ts: number; values: Record<string, number> }) {
+  const { ts, values } = parsed;
+
+  setSeries(prev => {
+    const next: Series = { ...prev };
+    for (const [sensor, v] of Object.entries(values)) {
+      (next[sensor] ||= []).push({ ts, v });
+      if (next[sensor].length > 20000) next[sensor] = next[sensor].slice(-20000);
+    }
+    return next;
+  });
+
+  const points = Object.entries(values).map(([sensor, v]) => ({ sensor, ts, v }));
+  enqueueIngest(points);
+}
+
+// ---- интегрируй сюда свой парсер MQTT ----
+// пример:
+function onMqttMessage(topic: string, payloadStr: string) {
+  const values: Record<string, number> = {};
+  let ts = Date.now();
+  payloadStr.split(",").forEach(kv => {
+    const [k, raw] = kv.split("=");
+    if (!k || raw == null) return;
+    if (k === "ts") ts = Number(raw);
+    else if (/^S[1-6]$/.test(k)) values[k] = Number(raw);
+  });
+  handleParsedStatus({ ts, values });
+}
+
 
   // Статус брокера (бейдж)
   const brokerBadge = useMemo(() => {
@@ -47,22 +122,10 @@ export default function DashboardInner({ deviceId }: { deviceId: string }) {
     const last = messages.at(-1);
     if (!last || !topics.status || last.topic !== topics.status) return;
 
+    onMqttMessage(last.topic, last.text);
+
     const { zones: parsed, flags: f } = parseStatusLine(last.text);
     if (parsed.length === 0 && !f.pump && !f.light && !f.fill && !f.water) return;
-
-    // обновление графиков (если прилетели S1..S6)
-    setSeries((prev) => {
-      const next = { ...prev };
-      parsed.forEach((it) => {
-        if (typeof it.val === "number") {
-          const key = `S${it.k}`;
-          const arr = next[key] ? [...next[key]] : [];
-          arr.push({ ts: last.ts, v: it.val });
-          next[key] = arr.slice(-1000);
-        }
-      });
-      return next;
-    });
 
     // обновление зон (Z1..Z6)
     setZones((prev) => {
@@ -73,7 +136,7 @@ export default function DashboardInner({ deviceId }: { deviceId: string }) {
 
     // обновление флагов
     if (f.pump || f.light || f.fill || f.water) setFlags(f);
-  }, [messages, topics.status]);
+  }, [messages, topics.status, onMqttMessage]);
 
   // Автоподключение при первом открытии страницы
   useEffect(() => {
