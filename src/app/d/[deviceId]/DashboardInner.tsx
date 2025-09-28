@@ -82,18 +82,6 @@ export default function DashboardInner({ deviceId }: { deviceId: string }) {
   const sendLight = (mode: "ON" | "OFF" | "AUTO") => publishCmd(`LIGHT ${mode}`);
   const sendPump  = (mode: "ON" | "OFF" | "AUTO") => publishCmd(`PUMP ${mode}`);
 
-  const ClearLogBtn = () => (
-    <button
-      className="smart-secondary"
-      onClick={() => {
-        setSeries({});
-        setZones(new Map());
-        publishCmd(`// UI: LOG CLEARED @${Date.now()}`);
-      }}
-    >
-      Очистить лог
-    </button>
-  );
 
   // Бейджи флагов
   const flagBadges = (
@@ -210,14 +198,17 @@ export default function DashboardInner({ deviceId }: { deviceId: string }) {
               enableMagnetism={false}
             >
               <h1>Состояние</h1>
-              <div className="smart-row" style={{ marginBottom: 8 }}>
-                <button onClick={sendShow}>SHOW</button>
-                <button className="smart-secondary" onClick={() => sendLight("ON")}>LIGHT ON</button>
-                <button className="smart-secondary" onClick={() => sendLight("AUTO")}>LIGHT AUTO</button>
-                <button className="smart-secondary" onClick={() => sendPump("AUTO")}>PUMP AUTO</button>
-                <button className="smart-secondary" onClick={() => sendPump("ON")}>PUMP ON</button>
-                <button className="smart-secondary" onClick={() => sendPump("OFF")}>PUMP OFF</button>
-                <ClearLogBtn />
+              <div style={{ display: "flex", flexDirection: "column", gap: 8, marginBottom: 8 }}>
+                <div className="smart-row">
+                  <button onClick={sendShow}>SHOW</button>
+                  <button className="smart-secondary" onClick={() => sendLight("ON")}>LIGHT ON</button>
+                  <button className="smart-secondary" onClick={() => sendLight("AUTO")}>LIGHT AUTO</button>
+                </div>
+                <div className="smart-row">
+                  <button className="smart-secondary" onClick={() => sendPump("AUTO")}>PUMP AUTO</button>
+                  <button className="smart-secondary" onClick={() => sendPump("ON")}>PUMP ON</button>
+                  <button className="smart-secondary" onClick={() => sendPump("OFF")}>PUMP OFF</button>
+                </div>
               </div>
 
               <div className="smart-status">
