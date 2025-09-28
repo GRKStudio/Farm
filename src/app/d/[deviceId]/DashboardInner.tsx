@@ -187,35 +187,39 @@ function onMqttMessage(topic: string, payloadStr: string) {
   );
 
   return (
-    <main className="smart-wrap">
-      <div className="bento-section" ref={bentoRef}>
-        <MagicBentoSpotlight gridRef={bentoRef} cardSelector=".magic-bento-card" />
-        <section className="smart-grid smart-grid-cols">
-          {/* Левая колонка: подключение */}
-          <MagicBentoCard
-            as="aside"
-            className="smart-card magic-bento-card card--border-glow"
-            enableTilt={false}
-            enableMagnetism={false}
-            clickEffect={true}
-          >
-            <h1>Устройство</h1>
-            <div className="smart-badge">DeviceID: <code>{deviceId}</code></div>
-
-            <div className="smart-row" style={{ marginTop: 10 }}>
-              <a href="/login">
-                <button className="smart-secondary">Сменить устройство</button>
-              </a>
-              <button
-                className="smart-secondary"
-                onClick={() => {
-                  document.cookie = "deviceId=; Max-Age=0; path=/";
-                  location.href = "/login";
-                }}
+    <main className="relative min-h-screen overflow-hidden bg-[#05070f] text-white">
+      <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_top_left,_rgba(77,163,255,0.22),_transparent_55%)]" />
+      <div className="pointer-events-none absolute inset-y-0 left-1/2 hidden w-[640px] -translate-x-1/2 rounded-full bg-[radial-gradient(circle,_rgba(56,189,248,0.4),_transparent_70%)] blur-3xl lg:block" />
+      <div className="relative z-10 min-h-screen px-6 py-16">
+        <div className="smart-wrap w-full">
+          <div className="bento-section" ref={bentoRef}>
+            <MagicBentoSpotlight gridRef={bentoRef} cardSelector=".magic-bento-card" />
+            <section className="smart-grid smart-grid-cols">
+              {/* Левая колонка: подключение */}
+              <MagicBentoCard
+                as="aside"
+                className="smart-card magic-bento-card card--border-glow"
+                enableTilt={false}
+                enableMagnetism={false}
+                clickEffect={true}
               >
-                Забыть cookie
-              </button>
-            </div>
+                <h1>Устройство</h1>
+                <div className="smart-badge">DeviceID: <code>{deviceId}</code></div>
+
+                <div className="smart-row" style={{ marginTop: 10 }}>
+                  <a href="/login">
+                    <button className="smart-secondary">Сменить устройство</button>
+                  </a>
+                  <button
+                    className="smart-secondary"
+                    onClick={() => {
+                      document.cookie = "deviceId=; Max-Age=0; path=/";
+                      location.href = "/login";
+                    }}
+                  >
+                    Забыть cookie
+                  </button>
+                </div>
 
             <h2 style={{ marginTop: 18 }}>MQTT</h2>
             <details className="smart-accordion">
@@ -333,7 +337,9 @@ function onMqttMessage(topic: string, payloadStr: string) {
               <TelemetryChart series={series} />
             </MagicBentoCard>
           </div>
-        </section>
+            </section>
+          </div>
+        </div>
       </div>
     </main>
   );
