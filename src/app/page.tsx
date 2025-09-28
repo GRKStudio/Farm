@@ -14,13 +14,13 @@ const heroCards: Array<{
   {
     title: "Живой мониторинг",
     caption: "Теплица №3 • обновление 2 мин назад",
-    image: "https://images.unsplash.com/photo-1501004318641-b39e6451bec6?auto=format&fit=crop&w=900&q=80",
+    image: "https://storage.yandexcloud.net/grkstudio/%D0%A1%D0%BD%D0%B8%D0%BC%D0%BE%D0%BA%20%D1%8D%D0%BA%D1%80%D0%B0%D0%BD%D0%B0%202025-09-28%20215924.png?auto=format&fit=crop&w=900&q=80",
     icon: Radar,
   },
   {
     title: "Состояние посевов",
     caption: "Поле 6 • влажность 68%",
-    image: "https://images.unsplash.com/photo-1524592957543-d13bc4d1c2af?auto=format&fit=crop&w=900&q=80",
+    image: "https://storage.yandexcloud.net/grkstudio/%D0%A1%D0%BD%D0%B8%D0%BC%D0%BE%D0%BA%20%D1%8D%D0%BA%D1%80%D0%B0%D0%BD%D0%B0%202025-09-28%20215924.png",
     icon: Leaf,
   },
 ];
