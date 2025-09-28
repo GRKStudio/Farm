@@ -20,7 +20,7 @@ const heroCards: Array<{
   {
     title: "Состояние посевов",
     caption: "Поле 6 • влажность 68%",
-    image: "https://storage.yandexcloud.net/grkstudio/%D0%A1%D0%BD%D0%B8%D0%BC%D0%BE%D0%BA%20%D1%8D%D0%BA%D1%80%D0%B0%D0%BD%D0%B0%202025-09-28%20215924.png",
+    image: "https://storage.yandexcloud.net/grkstudio/%D1%86%D1%84%D0%B2.png",
     icon: Leaf,
   },
 ];
