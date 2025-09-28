@@ -145,6 +145,34 @@
   cursor:pointer
 }
 .smart-card button.smart-secondary{background:#18223a}
+.smart-accordion{
+  margin-top:12px;
+  border:1px solid #22304a;
+  border-radius:12px;
+  background:#0c1220;
+}
+
+.smart-accordion summary{
+  cursor:pointer;
+  padding:12px 14px;
+  font-weight:600;
+  color:var(--fg);
+}
+
+.smart-accordion summary::marker{
+  color:var(--acc);
+}
+
+.smart-accordion[open] summary{
+  border-bottom:1px solid #22304a;
+}
+
+.smart-accordion__content{
+  padding:0 14px 14px;
+  display:grid;
+  gap:12px;
+}
+
 .smart-zone-controls{
   display:flex;
   flex-wrap:wrap;

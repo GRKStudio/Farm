@@ -19,7 +19,7 @@ const heroCards: Array<{
   },
   {
     title: "Состояние посевов",
-    caption: "Поле 12 • влажность 68%",
+    caption: "Поле 6 • влажность 68%",
     image: "https://images.unsplash.com/photo-1524592957543-d13bc4d1c2af?auto=format&fit=crop&w=900&q=80",
     icon: Leaf,
   },

@@ -137,52 +137,57 @@ export default function DashboardInner({ deviceId }: { deviceId: string }) {
             </div>
 
             <h2 style={{ marginTop: 18 }}>MQTT</h2>
-            <div className="smart-row">
-              <div>
-                <label>Host</label>
-                <input value={host} onChange={(e) => setHost(e.target.value)} />
-              </div>
-              <div>
-                <label>WSS порт</label>
-                <input value={port} onChange={(e) => setPort(e.target.value)} />
-              </div>
-            </div>
+            <details className="smart-accordion">
+              <summary>Параметры подключения</summary>
+              <div className="smart-accordion__content">
+                <div className="smart-row">
+                  <div>
+                    <label>Host</label>
+                    <input value={host} onChange={(e) => setHost(e.target.value)} />
+                  </div>
+                  <div>
+                    <label>WSS порт</label>
+                    <input value={port} onChange={(e) => setPort(e.target.value)} />
+                  </div>
+                </div>
 
-            <div className="smart-row">
-              <div>
-                <label>Путь</label>
-                <input value={path} onChange={(e) => setPath(e.target.value)} />
-              </div>
-              <div>
-                <label>Client ID</label>
-                <input
-                  value={clientId}
-                  onChange={(e) => setClientId(e.target.value)}
-                  placeholder="auto"
-                />
-              </div>
-            </div>
+                <div className="smart-row">
+                  <div>
+                    <label>Путь</label>
+                    <input value={path} onChange={(e) => setPath(e.target.value)} />
+                  </div>
+                  <div>
+                    <label>Client ID</label>
+                    <input
+                      value={clientId}
+                      onChange={(e) => setClientId(e.target.value)}
+                      placeholder="auto"
+                    />
+                  </div>
+                </div>
 
-            <div className="smart-row">
-              <div>
-                <label>Username</label>
-                <input
-                  value={username}
-                  onChange={(e) => setUsername(e.target.value)}
-                  placeholder="optional"
-                />
+                <div className="smart-row">
+                  <div>
+                    <label>Username</label>
+                    <input
+                      value={username}
+                      onChange={(e) => setUsername(e.target.value)}
+                      placeholder="optional"
+                    />
+                  </div>
+                  <div>
+                    <label>Password</label>
+                    <input
+                      type="text"
+                      value={password}
+                      onChange={(e) => setPassword(e.target.value)}
+                      placeholder="optional"
+                      autoComplete="current-password"
+                    />
+                  </div>
+                </div>
               </div>
-              <div>
-                <label>Password</label>
-                <input
-                  type="text"
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                  placeholder="optional"
-                  autoComplete="current-password"
-                />
-              </div>
-            </div>
+            </details>
             <div className="smart-row" style={{ marginTop: 8 }}>
               <button onClick={handleConnect}>Подключиться</button>
               <button className="smart-secondary" onClick={handleDisconnect}>Отключиться</button>
