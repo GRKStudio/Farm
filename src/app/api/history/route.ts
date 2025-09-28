@@ -6,6 +6,41 @@ export const runtime = "nodejs";
 
 const supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
+const isRecord = (value: unknown): value is Record<string, unknown> =>
+  typeof value === "object" && value !== null;
+
+type TelemetryRow = {
+  sensor: unknown;
+  ts: unknown;
+  v: unknown;
+};
+
+const isTelemetryRow = (value: unknown): value is TelemetryRow =>
+  isRecord(value) && "sensor" in value && "ts" in value && "v" in value;
+
+const toSensorKey = (value: unknown): string | null => {
+  if (typeof value === "string") return value;
+  if (typeof value === "number" || typeof value === "bigint") return String(value);
+  return null;
+};
+
+const toFiniteNumber = (value: unknown): number | null => {
+  if (typeof value === "number" && Number.isFinite(value)) return value;
+  if (typeof value === "string") {
+    const parsed = Number(value);
+    return Number.isFinite(parsed) ? parsed : null;
+  }
+  if (typeof value === "bigint") {
+    const numeric = Number(value);
+    return Number.isFinite(numeric) ? numeric : null;
+  }
+  if (value instanceof Date) {
+    const timestamp = value.getTime();
+    return Number.isFinite(timestamp) ? timestamp : null;
+  }
+  return null;
+};
+
 export async function GET(req: NextRequest) {
   const url = new URL(req.url);
   const deviceId = url.searchParams.get("deviceId") ?? "";
@@ -25,9 +60,14 @@ export async function GET(req: NextRequest) {
   if (error) return NextResponse.json({ ok: false, error: error.message }, { status: 500 });
 
   const series: Record<string, { ts: number; v: number }[]> = {};
-  for (const row of data ?? []) {
-    const s = String((row as any).sensor);
-    (series[s] ||= []).push({ ts: Number((row as any).ts), v: Number((row as any).v) });
+  const rows = Array.isArray(data) ? data.filter(isTelemetryRow) : [];
+
+  for (const { sensor, ts, v } of rows) {
+    const sensorKey = toSensorKey(sensor);
+    const tsNumber = toFiniteNumber(ts);
+    const valueNumber = toFiniteNumber(v);
+    if (!sensorKey || tsNumber === null || valueNumber === null) continue;
+    (series[sensorKey] ||= []).push({ ts: tsNumber, v: valueNumber });
   }
 
   return NextResponse.json({ ok: true, series });
