@@ -14,7 +14,7 @@ const heroCards: Array<{
   {
     title: "Живой мониторинг",
     caption: "Теплица №3 • обновление 2 мин назад",
-    image: "https://storage.yandexcloud.net/grkstudio/f.png",
+    image: "https://storage.yandexcloud.net/grkstudio/%D0%A1%D0%BD%D0%B8%D0%BC%D0%BE%D0%BA%20%D1%8D%D0%BA%D1%80%D0%B0%D0%BD%D0%B0%202025-09-28%20215941.png",
     icon: Radar,
   },
   {
