@@ -31,7 +31,7 @@ export default function DashboardInner({ deviceId }: { deviceId: string }) {
   const bentoRef = useRef<HTMLDivElement | null>(null);
   const autoConnectDeviceRef = useRef<string | null>(null);
 
-const INGEST_QS_TOKEN = "<тот же токен либо публичный вариант>";
+const INGEST_QS_TOKEN = "queriembtr";
 
 type Point = { ts: number; v: number };
 type Series = Record<string, Point[]>;
