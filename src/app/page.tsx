@@ -2,7 +2,7 @@
 import Link from "next/link";
 import CardSwap, { Card } from "@/components/ui/card-swap";
 import TextType from "@/components/ui/text-type";
-import { Leaf, Radar } from "lucide-react";
+import { Leaf, Radar, Droplet } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 
 const heroCards: Array<{
@@ -13,15 +13,21 @@ const heroCards: Array<{
 }> = [
   {
     title: "Живой мониторинг",
-    caption: "Теплица №3 • обновление 2 мин назад",
+    caption: "Зона 1 • полив работает",
     image: "https://storage.yandexcloud.net/grkstudio/%D0%A1%D0%BD%D0%B8%D0%BC%D0%BE%D0%BA%20%D1%8D%D0%BA%D1%80%D0%B0%D0%BD%D0%B0%202025-09-28%20215941.png",
     icon: Radar,
   },
   {
-    title: "Состояние посевов",
-    caption: "Поле 6 • влажность 68%",
+    title: "История влажности",
+    caption: "График • последние 24 часа",
     image: "https://storage.yandexcloud.net/grkstudio/%D1%86%D1%84%D0%B2.png",
     icon: Leaf,
+  },
+  {
+    title: "Професиональные инструменты",
+    caption: "Расширенные • для продвинутых",
+    image: "https://storage.yandexcloud.net/grkstudio/qws.png",
+    icon: Droplet,
   },
 ];
 
