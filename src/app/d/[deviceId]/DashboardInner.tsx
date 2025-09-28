@@ -12,6 +12,7 @@ import {
   type ZoneState,
 } from "@/lib/telemetry";
 
+
 export default function DashboardInner({ deviceId }: { deviceId: string }) {
   const { status: brokerStatus, topics, messages, connect, disconnect, publishCmd } = useMQTT();
 
@@ -35,7 +36,6 @@ const INGEST_QS_TOKEN = "queriembtr";
 
 type Point = { ts: number; v: number };
 type Series = Record<string, Point[]>;
-
 const hoursToLoad = 24;
 
 useEffect(() => {
@@ -45,16 +45,27 @@ useEffect(() => {
     try {
       const r = await fetch(`/api/history?deviceId=${encodeURIComponent(deviceId)}&hours=${hoursToLoad}`);
       const j = await r.json();
-      if (!abort && j?.ok && j.series) {
-        setSeries(j.series as Series);
-      }
+      if (!abort && j?.ok && j.series) setSeries(j.series as Series);
     } catch {}
   })();
   return () => { abort = true; };
 }, [deviceId]);
 
+useEffect(() => {
+  if (!deviceId) return;
+  const t = setInterval(async () => {
+    try {
+      const r = await fetch(`/api/history?deviceId=${encodeURIComponent(deviceId)}&hours=${hoursToLoad}`);
+      const j = await r.json();
+      if (j?.ok && j.series) setSeries(j.series as Series);
+    } catch {}
+  }, 10_000);
+  return () => clearInterval(t);
+}, [deviceId]);
+
+
 // ---- буфер веб-ингеста ----
-const ingestBufferRef = useRef<{ sensor: string; ts: number; v: number }[]>([]);
+/*const ingestBufferRef = useRef<{ sensor: string; ts: number; v: number }[]>([]);
 const ingestTimerRef = useRef<number | null>(null);
 
 function enqueueIngest(payloadPoints: { sensor: string; ts: number; v: number }[]) {
@@ -74,7 +85,7 @@ function enqueueIngest(payloadPoints: { sensor: string; ts: number; v: number }[
       ingestTimerRef.current = null;
     }, 2000);
   }
-}
+}*/
 
 // ---- единая обработка парснутого статуса ----
 function handleParsedStatus(parsed: { ts: number; values: Record<string, number> }) {
@@ -89,8 +100,8 @@ function handleParsedStatus(parsed: { ts: number; values: Record<string, number>
     return next;
   });
 
-  const points = Object.entries(values).map(([sensor, v]) => ({ sensor, ts, v }));
-  enqueueIngest(points);
+  /*const points = Object.entries(values).map(([sensor, v]) => ({ sensor, ts, v }));
+  enqueueIngest(points);*/
 }
 
 // ---- интегрируй сюда свой парсер MQTT ----

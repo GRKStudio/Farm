@@ -1,43 +1,14 @@
+// src/app/api/mqtt-ingest/route.ts
 import { NextRequest, NextResponse } from "next/server";
 import { createClient } from "@supabase/supabase-js";
 import { SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY, INGEST_TOKEN } from "../_serverConfig";
 
-export const runtime = "nodejs"; // ensure Node runtime
+export const runtime = "nodejs";
+
+type PointInput = { sensor?: string; ts?: number; v?: number };
+type TelemetryRow = { device_id: string; sensor: string; ts: number; v: number };
 
 const supabase = createClient(SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY);
-
-const isRecord = (value: unknown): value is Record<string, unknown> =>
-  typeof value === "object" && value !== null;
-
-const toFiniteNumber = (value: unknown): number | null => {
-  if (typeof value === "number" && Number.isFinite(value)) return value;
-  if (typeof value === "string") {
-    const parsed = Number(value);
-    return Number.isFinite(parsed) ? parsed : null;
-  }
-  if (typeof value === "bigint") {
-    const numeric = Number(value);
-    return Number.isFinite(numeric) ? numeric : null;
-  }
-  if (value instanceof Date) {
-    const timestamp = value.getTime();
-    return Number.isFinite(timestamp) ? timestamp : null;
-  }
-  return null;
-};
-
-const toSensorValue = (value: unknown): string | null => {
-  if (typeof value === "string") return value;
-  if (typeof value === "number" || typeof value === "bigint") return String(value);
-  return null;
-};
-
-interface TelemetryRow {
-  device_id: string;
-  sensor: string;
-  ts: number;
-  v: number;
-}
 
 export async function POST(req: NextRequest) {
   const url = new URL(req.url);
@@ -46,50 +17,24 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ ok: false, error: "unauthorized" }, { status: 401 });
   }
 
-  let payload: unknown;
-  try {
-    payload = await req.json();
-  } catch {
+  let body: unknown;
+  try { body = await req.json(); } catch {
     return NextResponse.json({ ok: false, error: "bad json" }, { status: 400 });
   }
 
-  if (!isRecord(payload)) {
-    return NextResponse.json({ ok: false, error: "bad json" }, { status: 400 });
-  }
+  const deviceId = typeof (body as any)?.deviceId === "string" ? (body as any).deviceId : "";
+  const points = Array.isArray((body as any)?.points) ? (body as any).points as PointInput[] : [];
 
-  const rawDeviceId = payload.deviceId;
-  const deviceId =
-    typeof rawDeviceId === "string"
-      ? rawDeviceId.trim()
-      : typeof rawDeviceId === "number"
-        ? String(rawDeviceId)
-        : "";
-
-  const rawPoints = Array.isArray(payload.points)
-    ? payload.points.filter(isRecord)
-    : [];
-
-  if (!deviceId || rawPoints.length === 0) {
+  if (!deviceId || points.length === 0) {
     return NextResponse.json({ ok: false, error: "deviceId and points required" }, { status: 400 });
   }
 
-  const rows: TelemetryRow[] = rawPoints
-    .map((point): TelemetryRow | null => {
-      const sensor = toSensorValue(point.sensor);
-      const ts = toFiniteNumber(point.ts);
-      const value = toFiniteNumber(point.v);
-      if (!sensor || ts === null || value === null) {
-        return null;
-      }
-      const clamped = Math.max(0, Math.min(4000, value));
-      return {
-        device_id: deviceId,
-        sensor,
-        ts,
-        v: clamped,
-      };
-    })
-    .filter((row): row is TelemetryRow => row !== null);
+  const rows: TelemetryRow[] = points.map((p): TelemetryRow => ({
+    device_id: deviceId,
+    sensor: String(p.sensor ?? ""),
+    ts: Number(p.ts ?? 0),
+    v: Math.max(0, Math.min(4000, Number(p.v ?? 0))),
+  })).filter((r) => r.sensor !== "" && Number.isFinite(r.ts) && Number.isFinite(r.v));
 
   if (!rows.length) return NextResponse.json({ ok: false, error: "empty rows" }, { status: 400 });
 
@@ -98,4 +43,3 @@ export async function POST(req: NextRequest) {
 
   return NextResponse.json({ ok: true });
 }
-
