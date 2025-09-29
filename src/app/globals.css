@@ -211,6 +211,16 @@ h1 {
   margin-top: 8px;
 }
 
+.dashboard-sidebar {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.dashboard-sidebar > .magic-bento-card {
+  width: 100%;
+}
+
 .dashboard-main {
   display: flex;
   flex-direction: column;
