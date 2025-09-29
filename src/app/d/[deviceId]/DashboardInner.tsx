@@ -1,4 +1,4 @@
-﻿// app/d/[deviceId]/DashboardInner.tsx
+// app/d/[deviceId]/DashboardInner.tsx
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
@@ -199,6 +199,7 @@ function onMqttMessage(topic: string, payloadStr: string) {
               <MagicBentoCard
                 as="aside"
                 className="smart-card magic-bento-card card--border-glow"
+                style={{ alignSelf: "start" }}
                 enableTilt={false}
                 enableMagnetism={false}
                 clickEffect={true}
@@ -287,7 +288,7 @@ function onMqttMessage(topic: string, payloadStr: string) {
           </MagicBentoCard>
 
           {/* Правая колонка: состояния, зоны, графики  */}
-          <div className="smart-grid">
+          <div className="dashboard-main">
             <MagicBentoCard
               as="section"
               className="smart-card magic-bento-card card--border-glow"
@@ -306,14 +307,6 @@ function onMqttMessage(topic: string, payloadStr: string) {
                   <button className="smart-secondary" onClick={() => sendPump("ON")}>PUMP ON</button>
                   <button className="smart-secondary" onClick={() => sendPump("OFF")}>PUMP OFF</button>
                 </div>
-              </div>
-
-              <div className="smart-status">
-                {messages.length
-                  ? messages.map((m) =>
-                      `[${new Date(m.ts).toLocaleTimeString()}] ${m.topic}: ${m.text}`
-                    ).join("")
-                  : "— нет данных —"}
               </div>
             </MagicBentoCard>
 
