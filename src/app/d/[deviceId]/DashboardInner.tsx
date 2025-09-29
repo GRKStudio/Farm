@@ -175,6 +175,56 @@ function onMqttMessage(topic: string, payloadStr: string) {
   const sendLight = (mode: "ON" | "OFF" | "AUTO") => publishCmd(`LIGHT ${mode}`);
   const sendPump  = (mode: "ON" | "OFF" | "AUTO") => publishCmd(`PUMP ${mode}`);
 
+  const stateActions: Array<{
+    key: string;
+    label: string;
+    onClick: () => void;
+    info: string;
+    variant?: "secondary";
+  }> = [
+    {
+      key: "show",
+      label: "SHOW",
+      onClick: sendShow,
+      info: "Запрашивает актуальное состояние устройства.",
+    },
+    {
+      key: "light-on",
+      label: "LIGHT ON",
+      onClick: () => sendLight("ON"),
+      info: "Принудительно включает освещение.",
+      variant: "secondary",
+    },
+    {
+      key: "light-auto",
+      label: "LIGHT AUTO",
+      onClick: () => sendLight("AUTO"),
+      info: "Возвращает освещение в автоматический режим.",
+      variant: "secondary",
+    },
+    {
+      key: "pump-auto",
+      label: "PUMP AUTO",
+      onClick: () => sendPump("AUTO"),
+      info: "Переводит насос в автоматический режим.",
+      variant: "secondary",
+    },
+    {
+      key: "pump-on",
+      label: "PUMP ON",
+      onClick: () => sendPump("ON"),
+      info: "Принудительно включает насос.",
+      variant: "secondary",
+    },
+    {
+      key: "pump-off",
+      label: "PUMP OFF",
+      onClick: () => sendPump("OFF"),
+      info: "Принудительно выключает насос.",
+      variant: "secondary",
+    },
+  ];
+
 
   // Бейджи флагов
   const flagBadges = (
@@ -295,17 +345,26 @@ function onMqttMessage(topic: string, payloadStr: string) {
                   enableMagnetism={false}
                 >
                   <h1>Состояние</h1>
-                  <div style={{ display: "flex", flexDirection: "column", gap: 8, marginBottom: 8 }}>
-                    <div className="smart-row">
-                      <button onClick={sendShow}>SHOW</button>
-                      <button className="smart-secondary" onClick={() => sendLight("ON")}>LIGHT ON</button>
-                      <button className="smart-secondary" onClick={() => sendLight("AUTO")}>LIGHT AUTO</button>
-                    </div>
-                    <div className="smart-row">
-                      <button className="smart-secondary" onClick={() => sendPump("AUTO")}>PUMP AUTO</button>
-                      <button className="smart-secondary" onClick={() => sendPump("ON")}>PUMP ON</button>
-                      <button className="smart-secondary" onClick={() => sendPump("OFF")}>PUMP OFF</button>
-                    </div>
+                  <div className="state-actions-grid">
+                    {stateActions.map(action => (
+                      <div key={action.key} className="state-action">
+                        <button
+                          type="button"
+                          className={action.variant === "secondary" ? "smart-secondary" : undefined}
+                          onClick={action.onClick}
+                        >
+                          {action.label}
+                        </button>
+                        <button
+                          type="button"
+                          className="state-action__info"
+                          onClick={() => window.alert(action.info)}
+                          aria-label={`Что делает ${action.label}`}
+                        >
+                          ?
+                        </button>
+                      </div>
+                    ))}
                   </div>
                 </MagicBentoCard>
               </div>
@@ -339,4 +398,3 @@ function onMqttMessage(topic: string, payloadStr: string) {
     </main>
   );
 }
-
