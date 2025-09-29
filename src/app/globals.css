@@ -204,3 +204,68 @@ html, body {
 h1 {
   color: rgb(255, 255, 255);
 }
+.zones-grid {
+  display: grid;
+  gap: 12px;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  margin-top: 8px;
+}
+
+.zone-card {
+  background: rgba(17, 24, 38, 0.85);
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.zone-card__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.zone-card__header h2 {
+  margin: 0;
+}
+
+.zone-card__header .smart-pill {
+  margin-left: auto;
+}
+
+.zone-thresholds {
+  display: grid;
+  gap: 8px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+@media (max-width: 720px) {
+  .zone-thresholds {
+    grid-template-columns: 1fr;
+  }
+}
+
+.zone-card .smart-slider {
+  grid-template-columns: 70px 1fr 60px;
+  margin: 0;
+}
+
+.zone-card__controls {
+  gap: 6px;
+}
+
+.zone-card__controls button {
+  flex: 1 1 calc(50% - 6px);
+  min-width: 110px;
+}
+
+@media (max-width: 600px) {
+  .zones-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .zone-card__controls button {
+    flex: 1 1 100%;
+  }
+}
