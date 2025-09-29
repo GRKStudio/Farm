@@ -223,7 +223,7 @@ h1 {
 
 .state-actions-grid {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-columns: 1fr;
   gap: 12px;
   margin-bottom: 12px;
 }
@@ -296,7 +296,7 @@ h1 {
 .zone-thresholds {
   display: grid;
   gap: 8px;
-  grid-template-columns: minmax(0, 1fr);
+  grid-template-columns: 1fr;
 }
 
 .zone-card .smart-slider {
@@ -322,3 +322,4 @@ h1 {
     flex: 1 1 100%;
   }
 }
+
