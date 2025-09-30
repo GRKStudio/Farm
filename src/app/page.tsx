@@ -77,8 +77,8 @@ export default function Home() {
           <div className="relative flex h-[420px] w-full max-w-[520px] items-center justify-center">
             <div className="absolute inset-0 rounded-full bg-gradient-to-br from-sky-500/20 via-transparent to-sky-500/10 blur-3xl" />
             <CardSwap
-              width={420}
-              height={380}
+              width={400}
+              height={360}
               cardDistance={70}
               verticalDistance={80}
               delay={4800}
