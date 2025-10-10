@@ -78,7 +78,7 @@ export default function Home() {
             <div className="absolute inset-0 rounded-full bg-gradient-to-br from-sky-500/20 via-transparent to-sky-500/10 blur-3xl" />
             <CardSwap
               width="min(80vw, 520px)"
-              height="min(60vw, 380px)"
+              height="min(72vw, 380px)"
               cardDistance={70}
               verticalDistance={80}
               delay={4800}

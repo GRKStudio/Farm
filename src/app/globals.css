@@ -322,7 +322,7 @@ h1 {
     flex: 1 1 100%;
   }
   .phone{
-    gap: 5rem;
+    gap: 15vh;
   }
 }
 
