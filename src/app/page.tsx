@@ -74,15 +74,15 @@ export default function Home() {
         </section>
 
         <section className="flex w-full flex-1 items-center justify-center">
-          <div className="relative flex h-[420px] w-full max-w-[520px] items-center justify-center">
+          <div className="relative flex h-[min(60vw,_420px)] w-[min(80vw,_520px)] items-center justify-center">
             <div className="absolute inset-0 rounded-full bg-gradient-to-br from-sky-500/20 via-transparent to-sky-500/10 blur-3xl" />
             <CardSwap
-              width={400}
-              height={360}
+              width="min(80vw, 520px)"
+              height="min(60vw, 380px)"
               cardDistance={70}
               verticalDistance={80}
               delay={4800}
-              className="h-[380px]"
+              className="h-full"
             >
               {heroCards.map(({ title, caption, image, icon: Icon }) => (
                 <Card key={title} className="overflow-hidden bg-[#0c162e]/80 backdrop-blur">
@@ -101,7 +101,7 @@ export default function Home() {
                         alt={title}
                         fill
                         className="object-cover"
-                        sizes="(max-width: 768px) 80vw, 420px"
+                        sizes="(max-width: 768px) 80vw, 520px"
                       />
                       <div className="absolute bottom-4 left-4 right-4 z-20 flex items-center justify-between rounded-xl bg-black/50 px-3 py-2 text-xs text-slate-100/80 backdrop-blur-md">
                         <span>{caption}</span>
@@ -121,5 +121,3 @@ export default function Home() {
     </main>
   );
 }
-
-
