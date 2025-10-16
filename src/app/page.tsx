@@ -5,6 +5,8 @@ import TextType from "@/components/ui/text-type";
 import { Leaf, Radar, Droplet } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 
+import "./page.css";
+
 const heroCards: Array<{
   title: string;
   caption: string;
@@ -33,13 +35,13 @@ const heroCards: Array<{
 
 export default function Home() {
   return (
-    <main className="relative min-h-screen overflow-hidden bg-[#05070f] text-white">
-      <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_top_left,_rgba(77,163,255,0.22),_transparent_55%)]" />
-      <div className="pointer-events-none absolute inset-y-0 left-1/2 hidden w-[640px] -translate-x-1/2 rounded-full bg-[radial-gradient(circle,_rgba(56,189,248,0.4),_transparent_70%)] blur-3xl lg:block" />
+    <main className="home-main">
+      <div className="home-glow pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_top_left,_rgba(77,163,255,0.22),_transparent_55%)]" />
+      <div className="home-glow pointer-events-none absolute inset-y-0 left-1/2 hidden w-[640px] -translate-x-1/2 rounded-full bg-[radial-gradient(circle,_rgba(56,189,248,0.4),_transparent_70%)] blur-3xl lg:block" />
 
-      <div className="relative mx-auto flex min-h-screen w-full max-w-6xl flex-col items-center phone px-6 py-4 md:py-24 lg:flex-row lg:items-center lg:justify-between lg:gap-20">
-        <section className="flex w-full max-w-xl flex-1 flex-col gap-8 text-center lg:text-left">
-          <div className="flex flex-col items-center gap-3 lg:items-start">
+      <div className="home-wrapper">
+        <section className="home-cta">
+          <div className="home-cta-headline">
             <span className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/5 px-4 py-2 text-sm text-slate-200/80 backdrop-blur">
               <span className="h-2 w-2 rounded-full bg-emerald-400" />
               Платформа A-Farm на связи
@@ -56,33 +58,33 @@ export default function Home() {
             />
           </div>
 
-          <p className="text-lg text-slate-300/90 sm:text-xl">
+          <p className="home-description text-lg text-slate-300/90 sm:text-xl">
             Собирайте телеметрию, управляйте зонами полива и следите за ключевыми показателями роста — всё в одном окне. Платформа A-Farm помогает принимать решения быстрее и точнее.
           </p>
 
-          <div className="flex flex-col items-center gap-4 sm:flex-row sm:justify-start">
+          <div className="home-cta-actions">
             <Link
               href="/login"
               className="group inline-flex items-center justify-center rounded-full bg-gradient-to-r from-sky-500 via-sky-400 to-sky-600 px-7 py-3 text-base font-semibold text-slate-900 shadow-[0_12px_30px_rgba(56,189,248,0.35)] transition hover:shadow-[0_16px_45px_rgba(56,189,248,0.45)]"
             >
               Войти
             </Link>
-            <span className="text-sm text-slate-400">
+            <span className="home-support text-sm text-slate-400">
               Начните с мониторинга устройств в режиме реального времени
             </span>
           </div>
         </section>
 
-        <section className="flex w-full flex-1 items-center justify-center">
-          <div className="relative flex h-[min(60vw,_420px)] w-[min(80vw,_520px)] items-center justify-center">
+        <section className="home-gallery">
+          <div className="home-gallery-frame">
             <div className="absolute inset-0 rounded-full bg-gradient-to-br from-sky-500/20 via-transparent to-sky-500/10 blur-3xl" />
             <CardSwap
-              width="min(80vw, 520px)"
-              height="min(72vw, 380px)"
+              width="100%"
+              height="100%"
               cardDistance={70}
               verticalDistance={80}
               delay={4800}
-              className="h-full"
+              className="home-card-swap"
             >
               {heroCards.map(({ title, caption, image, icon: Icon }) => (
                 <Card key={title} className="overflow-hidden bg-[#0c162e]/80 backdrop-blur">
