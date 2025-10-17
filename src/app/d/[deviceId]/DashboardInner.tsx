@@ -1,7 +1,7 @@
 // app/d/[deviceId]/DashboardInner.tsx
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useMQTT } from "@/components/MQTTProvider";
 import TelemetryChart from "@/components/TelemetryChart";
 import Zones from "@/components/Zones";
@@ -31,8 +31,24 @@ export default function DashboardInner({ deviceId }: { deviceId: string }) {
   const [flags, setFlags] = useState<{ pump?: string; light?: string; fill?: string; water?: string }>({});
   const [rankingMode, setRankingMode] = useState<RankingMode>("name-asc");
   const [rankingControlsOpen, setRankingControlsOpen] = useState(false);
+  const [notifications, setNotifications] = useState<NotificationEntry[]>([]);
   const bentoRef = useRef<HTMLDivElement | null>(null);
   const autoConnectDeviceRef = useRef<string | null>(null);
+  const prevFlagsRef = useRef<{ pump?: string; light?: string; fill?: string; water?: string }>({});
+  const prevZonesRef = useRef<ZonesMap>(new Map());
+
+  const pushNotification = useCallback((message: string) => {
+    setNotifications((prev) => {
+      const entry: NotificationEntry = {
+        id: `${Date.now()}-${Math.random().toString(16).slice(2)}`,
+        ts: Date.now(),
+        message,
+      };
+      const next = [entry, ...prev];
+      if (next.length > NOTIFICATIONS_LIMIT) next.length = NOTIFICATIONS_LIMIT;
+      return next;
+    });
+  }, []);
 
 const INGEST_QS_TOKEN = "queriembtr";
 
@@ -49,6 +65,9 @@ const RANKING_OPTIONS = [
 
 type RankingMode = (typeof RANKING_OPTIONS)[number]["value"];
 type SensorRank = { sensor: string; value: number | null; ts: number | null };
+type NotificationEntry = { id: string; ts: number; message: string };
+
+const NOTIFICATIONS_LIMIT = 20;
 
 useEffect(() => {
   let abort = false;
@@ -148,18 +167,87 @@ function onMqttMessage(topic: string, payloadStr: string) {
     onMqttMessage(last.topic, last.text);
 
     const { zones: parsed, flags: f } = parseStatusLine(last.text);
-    if (parsed.length === 0 && !f.pump && !f.light && !f.fill && !f.water) return;
+    const hasZoneUpdate = parsed.length > 0;
+    const hasFlagUpdate =
+      f.pump !== undefined ||
+      f.light !== undefined ||
+      f.fill !== undefined ||
+      f.water !== undefined;
 
-    // обновление зон (Z1..Z6)
-    setZones((prev) => {
-      const next = new Map(prev) as ZonesMap;
-      parsed.forEach(({ k, min, max, mode }) => next.set(k, { min, max, mode }));
-      return next;
-    });
+    if (!hasZoneUpdate && !hasFlagUpdate) return;
 
-    // обновление флагов
-    if (f.pump || f.light || f.fill || f.water) setFlags(f);
-  }, [messages, topics.status, onMqttMessage]);
+    const prevZones = prevZonesRef.current;
+    const prevFlags = prevFlagsRef.current;
+    const pumpWasOn = prevFlags.pump === "ON";
+
+    const startedZones: typeof parsed = [];
+
+    if (hasZoneUpdate) {
+      const nextZones = new Map(prevZones) as ZonesMap;
+      parsed.forEach(({ k, min, max, mode, val }) => {
+        const prevState = prevZones.get(k);
+        if (mode === "ON" && (prevState?.mode ?? null) !== "ON") {
+          startedZones.push({ k, min, max, mode, val });
+        }
+        nextZones.set(k, { min, max, mode });
+      });
+      setZones(nextZones);
+      prevZonesRef.current = nextZones;
+    }
+
+    if (hasFlagUpdate) {
+      const nextFlags = { ...prevFlags };
+      if (f.pump !== undefined) nextFlags.pump = f.pump;
+      if (f.light !== undefined) nextFlags.light = f.light;
+      if (f.fill !== undefined) nextFlags.fill = f.fill;
+      if (f.water !== undefined) nextFlags.water = f.water;
+
+      const pumpIsOn = nextFlags.pump === "ON";
+
+      if (pumpIsOn && !pumpWasOn) {
+        pushNotification("Насосная система запущена");
+
+        const zonesInferred =
+          startedZones.length > 0
+            ? startedZones
+            : parsed.filter(
+                (zone) =>
+                  zone.val !== undefined &&
+                  zone.min !== undefined &&
+                  zone.val < zone.min
+              );
+
+        const zonesToReport =
+          zonesInferred.length > 0
+            ? zonesInferred
+            : parsed
+                .filter((zone) => zone.val !== undefined)
+                .sort((a, b) => (a.val ?? Infinity) - (b.val ?? Infinity))
+                .slice(0, 1);
+
+        if (zonesToReport.length === 0) {
+          pushNotification("Активная зона полива не определена");
+        } else {
+          zonesToReport.forEach((zone) => {
+            const valueText =
+              zone.val === undefined ? "" : ` (влажность ${zone.val})`;
+            pushNotification(`Полив активирован в зоне ${zone.k}${valueText}`);
+          });
+        }
+      }
+
+      setFlags(nextFlags);
+      prevFlagsRef.current = nextFlags;
+    }
+
+    if (startedZones.length > 0 && pumpWasOn) {
+      startedZones.forEach((zone) => {
+        const valueText =
+          zone.val === undefined ? "" : ` (влажность ${zone.val})`;
+        pushNotification(`Полив переключен на зону ${zone.k}${valueText}`);
+      });
+    }
+  }, [messages, topics.status, onMqttMessage, pushNotification]);
 
   // Автоподключение при первом открытии страницы
   useEffect(() => {
@@ -444,6 +532,33 @@ function onMqttMessage(topic: string, payloadStr: string) {
             >
               <h1>Зоны & Пороги</h1>
               <Zones zones={zones} />
+            </MagicBentoCard>
+
+            <MagicBentoCard
+              as="section"
+              className="smart-card magic-bento-card card--border-glow"
+              enableTilt={false}
+              enableMagnetism={false}
+            >
+              <h1>Уведомления</h1>
+              {notifications.length === 0 ? (
+                <p className="notifications-empty">Пока нет активных событий.</p>
+              ) : (
+                <ul className="notifications-list">
+                  {notifications.map((item) => (
+                    <li key={item.id}>
+                      <span className="notifications-list__time">
+                        {new Date(item.ts).toLocaleTimeString("ru-RU", {
+                          hour: "2-digit",
+                          minute: "2-digit",
+                          second: "2-digit",
+                        })}
+                      </span>
+                      <span>{item.message}</span>
+                    </li>
+                  ))}
+                </ul>
+              )}
             </MagicBentoCard>
 
             <MagicBentoCard
