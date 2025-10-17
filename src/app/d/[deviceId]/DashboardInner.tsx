@@ -30,7 +30,7 @@ export default function DashboardInner({ deviceId }: { deviceId: string }) {
   const [zones, setZones] = useState<ZonesMap>(new Map());
   const [flags, setFlags] = useState<{ pump?: string; light?: string; fill?: string; water?: string }>({});
   const [rankingMode, setRankingMode] = useState<RankingMode>("name-asc");
-  const [rankingControlsOpen, setRankingControlsOpen] = useState(true);
+  const [rankingControlsOpen, setRankingControlsOpen] = useState(false);
   const bentoRef = useRef<HTMLDivElement | null>(null);
   const autoConnectDeviceRef = useRef<string | null>(null);
 
