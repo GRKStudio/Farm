@@ -270,6 +270,65 @@ h1 {
 .dashboard-main > .magic-bento-card {
   width: 100%;
 }
+.sensor-ranking {
+  display: grid;
+  gap: 12px;
+}
+.sensor-ranking__controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.sensor-ranking__option {
+  border-radius: 999px;
+  border: 1px solid #273553;
+  background: #18223a;
+  color: var(--fg);
+  padding: 6px 12px;
+  font-size: 13px;
+  cursor: pointer;
+  transition: background 120ms ease, border-color 120ms ease, color 120ms ease;
+}
+.sensor-ranking__option.is-active {
+  background: var(--acc);
+  border-color: var(--acc);
+  color: #04142c;
+}
+.sensor-ranking__list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: 10px;
+}
+.sensor-ranking__list li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  border: 1px solid #1c2433;
+  background: rgba(13, 22, 38, 0.6);
+}
+.sensor-ranking__list li span:first-child {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 600;
+}
+.sensor-ranking__position {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 999px;
+  background: #18223a;
+  border: 1px solid #273553;
+  font-size: 12px;
+  color: var(--muted);
+}
 .zone-card {
   background: rgba(17, 24, 38, 0.85);
   padding: 12px;

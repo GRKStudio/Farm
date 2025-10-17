@@ -29,6 +29,7 @@ export default function DashboardInner({ deviceId }: { deviceId: string }) {
   const [series, setSeries] = useState<Record<string, { ts: number; v: number }[]>>({});
   const [zones, setZones] = useState<ZonesMap>(new Map());
   const [flags, setFlags] = useState<{ pump?: string; light?: string; fill?: string; water?: string }>({});
+  const [rankingMode, setRankingMode] = useState<RankingMode>("name-asc");
   const bentoRef = useRef<HTMLDivElement | null>(null);
   const autoConnectDeviceRef = useRef<string | null>(null);
 
@@ -37,6 +38,16 @@ const INGEST_QS_TOKEN = "queriembtr";
 type Point = { ts: number; v: number };
 type Series = Record<string, Point[]>;
 const hoursToLoad = 24;
+const DEFAULT_SENSOR_ORDER = Array.from({ length: 6 }, (_, i) => `S${i + 1}`);
+const RANKING_OPTIONS = [
+  { value: "name-asc", label: "По названию (1-6)" },
+  { value: "name-desc", label: "По названию (6-1)" },
+  { value: "humidity-asc", label: "По влажности (min-max)" },
+  { value: "humidity-desc", label: "По влажности (max-min)" },
+] as const;
+
+type RankingMode = (typeof RANKING_OPTIONS)[number]["value"];
+type SensorRank = { sensor: string; value: number | null; ts: number | null };
 
 useEffect(() => {
   let abort = false;
@@ -236,6 +247,54 @@ function onMqttMessage(topic: string, payloadStr: string) {
     </div>
   );
 
+  const sensorRanking = useMemo(() => {
+    const sensors = Array.from(new Set([...DEFAULT_SENSOR_ORDER, ...Object.keys(series)]));
+
+    const entries: SensorRank[] = sensors.map((sensor) => {
+      const points = series[sensor] ?? [];
+      const latest = points.at(-1);
+      return {
+        sensor,
+        value: latest?.v ?? null,
+        ts: latest?.ts ?? null,
+      };
+    });
+
+    const compareByName = (a: SensorRank, b: SensorRank) =>
+      a.sensor.localeCompare(b.sensor, undefined, { numeric: true, sensitivity: "base" });
+
+    const sorted = [...entries];
+
+    switch (rankingMode) {
+      case "name-asc":
+        sorted.sort(compareByName);
+        break;
+      case "name-desc":
+        sorted.sort((a, b) => compareByName(b, a));
+        break;
+      case "humidity-asc":
+        sorted.sort((a, b) => {
+          if (a.value == null && b.value == null) return compareByName(a, b);
+          if (a.value == null) return 1;
+          if (b.value == null) return -1;
+          if (a.value === b.value) return compareByName(a, b);
+          return a.value - b.value;
+        });
+        break;
+      case "humidity-desc":
+        sorted.sort((a, b) => {
+          if (a.value == null && b.value == null) return compareByName(a, b);
+          if (a.value == null) return 1;
+          if (b.value == null) return -1;
+          if (a.value === b.value) return compareByName(a, b);
+          return b.value - a.value;
+        });
+        break;
+    }
+
+    return sorted;
+  }, [series, rankingMode]);
+
   return (
     <main className="relative min-h-screen overflow-hidden bg-[#05070f] text-white">
       <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_top_left,_rgba(77,163,255,0.22),_transparent_55%)]" />
@@ -379,6 +438,42 @@ function onMqttMessage(topic: string, payloadStr: string) {
             >
               <h1>Зоны & Пороги</h1>
               <Zones zones={zones} />
+            </MagicBentoCard>
+
+            <MagicBentoCard
+              as="section"
+              className="smart-card magic-bento-card card--border-glow"
+              enableTilt={false}
+              enableMagnetism={false}
+            >
+              <h1>Рейтинг датчиков</h1>
+              <div className="sensor-ranking">
+                <div className="sensor-ranking__controls">
+                  {RANKING_OPTIONS.map((option) => (
+                    <button
+                      key={option.value}
+                      type="button"
+                      className={`sensor-ranking__option${rankingMode === option.value ? " is-active" : ""}`}
+                      onClick={() => setRankingMode(option.value)}
+                    >
+                      {option.label}
+                    </button>
+                  ))}
+                </div>
+                <ol className="sensor-ranking__list">
+                  {sensorRanking.map((item, index) => (
+                    <li key={item.sensor}>
+                      <span>
+                        <span className="sensor-ranking__position">{index + 1}</span>
+                        {item.sensor}
+                      </span>
+                      <span className="smart-pill">
+                        {item.value == null ? "--" : item.value.toLocaleString("ru-RU")}
+                      </span>
+                    </li>
+                  ))}
+                </ol>
+              </div>
             </MagicBentoCard>
 
             <MagicBentoCard
