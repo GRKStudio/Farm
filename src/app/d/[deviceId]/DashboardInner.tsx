@@ -30,6 +30,7 @@ export default function DashboardInner({ deviceId }: { deviceId: string }) {
   const [zones, setZones] = useState<ZonesMap>(new Map());
   const [flags, setFlags] = useState<{ pump?: string; light?: string; fill?: string; water?: string }>({});
   const [rankingMode, setRankingMode] = useState<RankingMode>("name-asc");
+  const [rankingControlsOpen, setRankingControlsOpen] = useState(true);
   const bentoRef = useRef<HTMLDivElement | null>(null);
   const autoConnectDeviceRef = useRef<string | null>(null);
 
@@ -295,6 +296,11 @@ function onMqttMessage(topic: string, payloadStr: string) {
     return sorted;
   }, [series, rankingMode]);
 
+  const currentRankingLabel = useMemo(() => {
+    const found = RANKING_OPTIONS.find((option) => option.value === rankingMode);
+    return found ? found.label : "";
+  }, [rankingMode]);
+
   return (
     <main className="relative min-h-screen overflow-hidden bg-[#05070f] text-white">
       <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_top_left,_rgba(77,163,255,0.22),_transparent_55%)]" />
@@ -448,6 +454,18 @@ function onMqttMessage(topic: string, payloadStr: string) {
             >
               <h1>Рейтинг датчиков</h1>
               <div className="sensor-ranking">
+                <div className="sensor-ranking__header">
+                  <span>Сортировка: {currentRankingLabel}</span>
+                  <button
+                    type="button"
+                    className="sensor-ranking__toggle"
+                    onClick={() => setRankingControlsOpen((prev) => !prev)}
+                    aria-expanded={rankingControlsOpen}
+                  >
+                    {rankingControlsOpen ? "Свернуть фильтры" : "Показать фильтры"}
+                  </button>
+                </div>
+                {rankingControlsOpen && (
                 <div className="sensor-ranking__controls">
                   {RANKING_OPTIONS.map((option) => (
                     <button
@@ -460,6 +478,7 @@ function onMqttMessage(topic: string, payloadStr: string) {
                     </button>
                   ))}
                 </div>
+                )}
                 <ol className="sensor-ranking__list">
                   {sensorRanking.map((item, index) => (
                     <li key={item.sensor}>
