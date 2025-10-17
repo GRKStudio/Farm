@@ -120,6 +120,12 @@
   padding: 0 0.25rem;
 }
 
+@media (max-width: 1023px) {
+  .home-gallery {
+    margin-top: clamp(5rem, 18vw, 8rem);
+  }
+}
+
 @media (min-width: 1024px) {
   .home-gallery {
     flex: 1;
@@ -150,6 +156,12 @@
 .home-card-swap {
   width: 100%;
   height: 100%;
+}
+
+@media (max-width: 1023px) {
+  .home-card-swap {
+    transform: translateY(clamp(3rem, 14vw, 6rem));
+  }
 }
 
 @media (max-width: 640px) {
