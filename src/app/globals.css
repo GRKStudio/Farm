@@ -350,28 +350,26 @@ h1 {
   color: var(--muted);
 }
 .collapsible-card {
-  position: relative;
   display: flex;
   flex-direction: column;
   gap: 14px;
 }
 .collapsible-card__header {
-  position: relative;
-  padding-right: 36px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
 }
 .collapsible-card__header h1 {
   margin: 0;
   font-size: 20px;
 }
 .collapsible-card__toggle {
-  position: absolute;
-  top: 0;
-  right: 0;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 26px;
-  height: 26px;
+  width: 32px;
+  height: 32px;
   border-radius: 999px;
   border: 1px solid #273553;
   background: #18223a;
