@@ -27,6 +27,7 @@ export default function DashboardInner({ deviceId }: { deviceId: string }) {
 
   // Данные интерфейса
   const [series, setSeries] = useState<Record<string, { ts: number; v: number }[]>>({});
+  const [liveSensors, setLiveSensors] = useState<Record<string, { value: number; ts: number }>>({});
   const [zones, setZones] = useState<ZonesMap>(new Map());
   const [flags, setFlags] = useState<{ pump?: string; light?: string; fill?: string; water?: string }>({});
   const [rankingMode, setRankingMode] = useState<RankingMode>("name-asc");
@@ -108,6 +109,13 @@ function handleParsedStatus(parsed: { ts: number; values: Record<string, number>
     for (const [sensor, v] of Object.entries(values)) {
       (next[sensor] ||= []).push({ ts, v });
       if (next[sensor].length > 20000) next[sensor] = next[sensor].slice(-20000);
+    }
+    return next;
+  });
+  setLiveSensors(prev => {
+    const next = { ...prev };
+    for (const [sensor, v] of Object.entries(values)) {
+      next[sensor] = { value: v, ts };
     }
     return next;
   });
@@ -249,14 +257,13 @@ function onMqttMessage(topic: string, payloadStr: string) {
   );
 
   const sensorRanking = useMemo(() => {
-    const sensors = Array.from(new Set([...DEFAULT_SENSOR_ORDER, ...Object.keys(series)]));
+    const sensors = Array.from(new Set([...DEFAULT_SENSOR_ORDER, ...Object.keys(liveSensors)]));
 
     const entries: SensorRank[] = sensors.map((sensor) => {
-      const points = series[sensor] ?? [];
-      const latest = points.at(-1);
+      const latest = liveSensors[sensor];
       return {
         sensor,
-        value: latest?.v ?? null,
+        value: latest?.value ?? null,
         ts: latest?.ts ?? null,
       };
     });
@@ -294,7 +301,7 @@ function onMqttMessage(topic: string, payloadStr: string) {
     }
 
     return sorted;
-  }, [series, rankingMode]);
+  }, [liveSensors, rankingMode]);
 
   const currentRankingLabel = useMemo(() => {
     const found = RANKING_OPTIONS.find((option) => option.value === rankingMode);
@@ -434,77 +441,77 @@ function onMqttMessage(topic: string, payloadStr: string) {
                 </MagicBentoCard>
               </div>
 
-          {/* Правая колонка: состояния, зоны, графики  */}
-          <div className="dashboard-main">
-            <MagicBentoCard
-              as="section"
-              className="smart-card magic-bento-card card--border-glow"
-              enableTilt={false}
-              enableMagnetism={false}
-            >
-              <h1>Зоны & Пороги</h1>
-              <Zones zones={zones} />
-            </MagicBentoCard>
+              {/* Правая колонка: состояния, зоны, графики  */}
+              <div className="dashboard-main">
+                <MagicBentoCard
+                  as="section"
+                  className="smart-card magic-bento-card card--border-glow"
+                  enableTilt={false}
+                  enableMagnetism={false}
+                >
+                  <h1>Рейтинг датчиков</h1>
+                  <div className="sensor-ranking">
+                    <div className="sensor-ranking__header">
+                      <span>Сортировка: {currentRankingLabel}</span>
+                      <button
+                        type="button"
+                        className="sensor-ranking__toggle"
+                        onClick={() => setRankingControlsOpen((prev) => !prev)}
+                        aria-expanded={rankingControlsOpen}
+                      >
+                        {rankingControlsOpen ? "Свернуть фильтры" : "Показать фильтры"}
+                      </button>
+                    </div>
+                    {rankingControlsOpen && (
+                    <div className="sensor-ranking__controls">
+                      {RANKING_OPTIONS.map((option) => (
+                        <button
+                          key={option.value}
+                          type="button"
+                          className={`sensor-ranking__option${rankingMode === option.value ? " is-active" : ""}`}
+                          onClick={() => setRankingMode(option.value)}
+                        >
+                          {option.label}
+                        </button>
+                      ))}
+                    </div>
+                    )}
+                    <ol className="sensor-ranking__list">
+                      {sensorRanking.map((item, index) => (
+                        <li key={item.sensor}>
+                          <span>
+                            <span className="sensor-ranking__position">{index + 1}</span>
+                            {item.sensor}
+                          </span>
+                          <span className="smart-pill">
+                            {item.value == null ? "--" : item.value.toLocaleString("ru-RU")}
+                          </span>
+                        </li>
+                      ))}
+                    </ol>
+                  </div>
+                </MagicBentoCard>
 
-            <MagicBentoCard
-              as="section"
-              className="smart-card magic-bento-card card--border-glow"
-              enableTilt={false}
-              enableMagnetism={false}
-            >
-              <h1>Рейтинг датчиков</h1>
-              <div className="sensor-ranking">
-                <div className="sensor-ranking__header">
-                  <span>Сортировка: {currentRankingLabel}</span>
-                  <button
-                    type="button"
-                    className="sensor-ranking__toggle"
-                    onClick={() => setRankingControlsOpen((prev) => !prev)}
-                    aria-expanded={rankingControlsOpen}
-                  >
-                    {rankingControlsOpen ? "Свернуть фильтры" : "Показать фильтры"}
-                  </button>
-                </div>
-                {rankingControlsOpen && (
-                <div className="sensor-ranking__controls">
-                  {RANKING_OPTIONS.map((option) => (
-                    <button
-                      key={option.value}
-                      type="button"
-                      className={`sensor-ranking__option${rankingMode === option.value ? " is-active" : ""}`}
-                      onClick={() => setRankingMode(option.value)}
-                    >
-                      {option.label}
-                    </button>
-                  ))}
-                </div>
-                )}
-                <ol className="sensor-ranking__list">
-                  {sensorRanking.map((item, index) => (
-                    <li key={item.sensor}>
-                      <span>
-                        <span className="sensor-ranking__position">{index + 1}</span>
-                        {item.sensor}
-                      </span>
-                      <span className="smart-pill">
-                        {item.value == null ? "--" : item.value.toLocaleString("ru-RU")}
-                      </span>
-                    </li>
-                  ))}
-                </ol>
+                <MagicBentoCard
+                  as="section"
+                  className="smart-card magic-bento-card card--border-glow"
+                  enableTilt={false}
+                  enableMagnetism={false}
+                >
+                  <h1>Графики влажности</h1>
+                  <TelemetryChart series={series} />
+                </MagicBentoCard>
+              
+                <MagicBentoCard
+                  as="section"
+                  className="smart-card magic-bento-card card--border-glow"
+                  enableTilt={false}
+                  enableMagnetism={false}
+                >
+                  <h1>Зоны & Пороги</h1>
+                  <Zones zones={zones} />
+                </MagicBentoCard>
               </div>
-            </MagicBentoCard>
-
-            <MagicBentoCard
-              as="section"
-              className="smart-card magic-bento-card card--border-glow"
-              enableTilt={false}
-              enableMagnetism={false}
-            >
-              <h1>Графики влажности</h1>
-              <TelemetryChart series={series} />
-            </MagicBentoCard>
-          </div>
             </section>
           </div>
         </div>
