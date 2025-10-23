@@ -1,7 +1,7 @@
 // app/d/[deviceId]/DashboardInner.tsx
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState, type ChangeEvent } from "react";
 import { useMQTT } from "@/components/MQTTProvider";
 import TelemetryChart from "@/components/TelemetryChart";
 import Zones from "@/components/Zones";
@@ -31,8 +31,27 @@ export default function DashboardInner({ deviceId }: { deviceId: string }) {
   const [flags, setFlags] = useState<{ pump?: string; light?: string; fill?: string; water?: string }>({});
   const [rankingMode, setRankingMode] = useState<RankingMode>("name-asc");
   const [rankingControlsOpen, setRankingControlsOpen] = useState(false);
+  const [lightCycle, setLightCycle] = useState<LightCycle>({
+    on: DEFAULT_LIGHT_ON_SECONDS,
+    off: DEFAULT_LIGHT_OFF_SECONDS,
+  });
+  const [lightCycleInput, setLightCycleInput] = useState<{ on: string; off: string }>({
+    on: String(DEFAULT_LIGHT_ON_SECONDS),
+    off: String(DEFAULT_LIGHT_OFF_SECONDS),
+  });
+  const [isLightCyclePending, setIsLightCyclePending] = useState(false);
   const bentoRef = useRef<HTMLDivElement | null>(null);
   const autoConnectDeviceRef = useRef<string | null>(null);
+  const lightCyclePendingTimerRef = useRef<number | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (lightCyclePendingTimerRef.current) {
+        window.clearTimeout(lightCyclePendingTimerRef.current);
+        lightCyclePendingTimerRef.current = null;
+      }
+    };
+  }, []);
 
 const INGEST_QS_TOKEN = "queriembtr";
 
@@ -49,6 +68,12 @@ const RANKING_OPTIONS = [
 
 type RankingMode = (typeof RANKING_OPTIONS)[number]["value"];
 type SensorRank = { sensor: string; value: number | null; ts: number | null };
+type LightCycle = { on: number; off: number };
+
+const DEFAULT_LIGHT_ON_SECONDS = 60;
+const DEFAULT_LIGHT_OFF_SECONDS = 30;
+const MIN_LIGHT_ON_SECONDS = 30;
+const MIN_LIGHT_OFF_SECONDS = 30;
 
 useEffect(() => {
   let abort = false;
@@ -161,6 +186,43 @@ function onMqttMessage(topic: string, payloadStr: string) {
     if (f.pump || f.light || f.fill || f.water) setFlags(f);
   }, [messages, topics.status, onMqttMessage]);
 
+  useEffect(() => {
+    if (!topics.status) return;
+
+    for (let i = messages.length - 1; i >= 0; i -= 1) {
+      const message = messages[i];
+      if (message.topic !== topics.status) continue;
+
+      const text = message.text;
+      let parsed: LightCycle | null = null;
+      const directMatch = /LIGHTCYCLE\s+(\d+)\s+(\d+)/i.exec(text);
+      if (directMatch) {
+        parsed = { on: Number(directMatch[1]), off: Number(directMatch[2]) };
+      } else {
+        const cycleMatch = /LIGHT\s*cycle\s+(\d+)\s*s?\/\s*(\d+)\s*s?/i.exec(text);
+        if (cycleMatch) {
+          parsed = { on: Number(cycleMatch[1]), off: Number(cycleMatch[2]) };
+        }
+      }
+      if (!parsed) continue;
+
+      setLightCycle((prev) => (prev.on === parsed.on && prev.off === parsed.off ? prev : parsed));
+      setLightCycleInput((prev) => {
+        const nextOn = String(parsed.on);
+        const nextOff = String(parsed.off);
+        if (prev.on === nextOn && prev.off === nextOff) return prev;
+        return { on: nextOn, off: nextOff };
+      });
+
+      if (lightCyclePendingTimerRef.current) {
+        window.clearTimeout(lightCyclePendingTimerRef.current);
+        lightCyclePendingTimerRef.current = null;
+      }
+      setIsLightCyclePending(false);
+      break;
+    }
+  }, [messages, topics.status]);
+
   // Автоподключение при первом открытии страницы
   useEffect(() => {
     if (!deviceId) return;
@@ -186,6 +248,60 @@ function onMqttMessage(topic: string, payloadStr: string) {
   const sendShow = () => publishCmd("SHOW");
   const sendLight = (mode: "ON" | "OFF" | "AUTO") => publishCmd(`LIGHT ${mode}`);
   const sendPump  = (mode: "ON" | "OFF" | "AUTO") => publishCmd(`PUMP ${mode}`);
+
+  const lightCycleOnSeconds = Number.parseInt(lightCycleInput.on, 10);
+  const lightCycleOffSeconds = Number.parseInt(lightCycleInput.off, 10);
+  const isLightCycleOnInvalid = Number.isNaN(lightCycleOnSeconds);
+  const isLightCycleOffInvalid = Number.isNaN(lightCycleOffSeconds);
+
+  let lightCycleValidationError: string | null = null;
+  if (isLightCycleOnInvalid || isLightCycleOffInvalid) {
+    lightCycleValidationError = "Введите длительность в секундах.";
+  } else if (lightCycleOnSeconds < MIN_LIGHT_ON_SECONDS) {
+    lightCycleValidationError = `Минимум работы: ${MIN_LIGHT_ON_SECONDS} с`;
+  } else if (lightCycleOffSeconds < MIN_LIGHT_OFF_SECONDS) {
+    lightCycleValidationError = `Минимум отдыха: ${MIN_LIGHT_OFF_SECONDS} с`;
+  }
+
+  const lightCycleDirty =
+    !isLightCycleOnInvalid &&
+    !isLightCycleOffInvalid &&
+    (lightCycleOnSeconds !== lightCycle.on || lightCycleOffSeconds !== lightCycle.off);
+
+  const canSubmitLightCycle = !lightCycleValidationError && lightCycleDirty && !isLightCyclePending;
+  const canResetLightCycle =
+    !isLightCyclePending &&
+    (lightCycleInput.on !== String(lightCycle.on) || lightCycleInput.off !== String(lightCycle.off));
+
+  const handleLightCycleOnChange = (event: ChangeEvent<HTMLInputElement>) => {
+    setLightCycleInput((prev) => ({ ...prev, on: event.target.value }));
+  };
+
+  const handleLightCycleOffChange = (event: ChangeEvent<HTMLInputElement>) => {
+    setLightCycleInput((prev) => ({ ...prev, off: event.target.value }));
+  };
+
+  const handleResetLightCycle = () => {
+    setLightCycleInput({ on: String(lightCycle.on), off: String(lightCycle.off) });
+  };
+
+  const handleSubmitLightCycle = () => {
+    if (!canSubmitLightCycle || Number.isNaN(lightCycleOnSeconds) || Number.isNaN(lightCycleOffSeconds)) {
+      return;
+    }
+
+    setIsLightCyclePending(true);
+    if (lightCyclePendingTimerRef.current != null) {
+      window.clearTimeout(lightCyclePendingTimerRef.current);
+    }
+    lightCyclePendingTimerRef.current = window.setTimeout(() => {
+      setIsLightCyclePending(false);
+      lightCyclePendingTimerRef.current = null;
+    }, 4000);
+
+    setLightCycleInput({ on: String(lightCycleOnSeconds), off: String(lightCycleOffSeconds) });
+    publishCmd(`LIGHTCYCLE ${lightCycleOnSeconds} ${lightCycleOffSeconds}`);
+  };
 
   const stateActions: Array<{
     key: string;
@@ -444,6 +560,72 @@ function onMqttMessage(topic: string, payloadStr: string) {
             >
               <h1>Зоны & Пороги</h1>
               <Zones zones={zones} />
+            </MagicBentoCard>
+
+            <MagicBentoCard
+              as="section"
+              className="smart-card magic-bento-card card--border-glow"
+              enableTilt={false}
+              enableMagnetism={false}
+            >
+              <h1>Таймер освещения</h1>
+              <p style={{ color: "var(--muted)", marginBottom: 12 }}>
+                Управляет командой <code>LIGHTCYCLE</code> в секундах.
+              </p>
+              <div className="smart-row">
+                <div>
+                  <label htmlFor="light-cycle-on">Работа, сек</label>
+                  <input
+                    id="light-cycle-on"
+                    type="number"
+                    inputMode="numeric"
+                    min={MIN_LIGHT_ON_SECONDS}
+                    step={1}
+                    value={lightCycleInput.on}
+                    onChange={handleLightCycleOnChange}
+                  />
+                </div>
+                <div>
+                  <label htmlFor="light-cycle-off">Отдых, сек</label>
+                  <input
+                    id="light-cycle-off"
+                    type="number"
+                    inputMode="numeric"
+                    min={MIN_LIGHT_OFF_SECONDS}
+                    step={1}
+                    value={lightCycleInput.off}
+                    onChange={handleLightCycleOffChange}
+                  />
+                </div>
+              </div>
+              {lightCycleValidationError && (
+                <div style={{ color: "var(--err)", marginTop: 8 }}>
+                  {lightCycleValidationError}
+                </div>
+              )}
+              <div className="smart-row" style={{ marginTop: 12 }}>
+                <button
+                  type="button"
+                  onClick={handleSubmitLightCycle}
+                  disabled={!canSubmitLightCycle}
+                >
+                  {isLightCyclePending ? "Сохраняем..." : "Обновить цикл"}
+                </button>
+                <button
+                  type="button"
+                  className="smart-secondary"
+                  onClick={handleResetLightCycle}
+                  disabled={!canResetLightCycle}
+                >
+                  Сбросить
+                </button>
+              </div>
+              <div className="smart-pill" style={{ marginTop: 10 }}>
+                Текущий цикл: {lightCycle.on} с / {lightCycle.off} с
+              </div>
+              <div style={{ marginTop: 6, color: "var(--muted)" }}>
+                Минимум работы — {MIN_LIGHT_ON_SECONDS} с, минимум отдыха — {MIN_LIGHT_OFF_SECONDS} с
+              </div>
             </MagicBentoCard>
 
             <MagicBentoCard
