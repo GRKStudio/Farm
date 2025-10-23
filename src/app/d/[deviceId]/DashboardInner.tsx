@@ -12,6 +12,26 @@ import {
   type ZoneState,
 } from "@/lib/telemetry";
 
+type Point = { ts: number; v: number };
+type Series = Record<string, Point[]>;
+type LightCycle = { on: number; off: number };
+
+const hoursToLoad = 24;
+const DEFAULT_SENSOR_ORDER = Array.from({ length: 6 }, (_, i) => `S${i + 1}`);
+const RANKING_OPTIONS = [
+  { value: "name-asc", label: "По названию (1-6)" },
+  { value: "name-desc", label: "По названию (6-1)" },
+  { value: "humidity-asc", label: "По влажности (min-max)" },
+  { value: "humidity-desc", label: "По влажности (max-min)" },
+] as const;
+
+type RankingMode = (typeof RANKING_OPTIONS)[number]["value"];
+type SensorRank = { sensor: string; value: number | null; ts: number | null };
+
+const DEFAULT_LIGHT_ON_SECONDS = 60;
+const DEFAULT_LIGHT_OFF_SECONDS = 30;
+const MIN_LIGHT_ON_SECONDS = 30;
+const MIN_LIGHT_OFF_SECONDS = 30;
 
 export default function DashboardInner({ deviceId }: { deviceId: string }) {
   const { status: brokerStatus, topics, messages, connect, disconnect, publishCmd } = useMQTT();
@@ -54,26 +74,6 @@ export default function DashboardInner({ deviceId }: { deviceId: string }) {
   }, []);
 
 const INGEST_QS_TOKEN = "queriembtr";
-
-type Point = { ts: number; v: number };
-type Series = Record<string, Point[]>;
-const hoursToLoad = 24;
-const DEFAULT_SENSOR_ORDER = Array.from({ length: 6 }, (_, i) => `S${i + 1}`);
-const RANKING_OPTIONS = [
-  { value: "name-asc", label: "По названию (1-6)" },
-  { value: "name-desc", label: "По названию (6-1)" },
-  { value: "humidity-asc", label: "По влажности (min-max)" },
-  { value: "humidity-desc", label: "По влажности (max-min)" },
-] as const;
-
-type RankingMode = (typeof RANKING_OPTIONS)[number]["value"];
-type SensorRank = { sensor: string; value: number | null; ts: number | null };
-type LightCycle = { on: number; off: number };
-
-const DEFAULT_LIGHT_ON_SECONDS = 60;
-const DEFAULT_LIGHT_OFF_SECONDS = 30;
-const MIN_LIGHT_ON_SECONDS = 30;
-const MIN_LIGHT_OFF_SECONDS = 30;
 
 useEffect(() => {
   let abort = false;
