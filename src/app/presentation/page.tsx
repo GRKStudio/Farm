@@ -167,12 +167,25 @@ export default function PresentationPage() {
               {slides.map((slide, index) => (
                 <article
                   key={`${slide.title}-${index}`}
-                  className="flex h-full w-full shrink-0 flex-col justify-center px-8 py-10 sm:px-12"
+                  className="flex h-full w-full shrink-0 flex-col justify-center px-[clamp(1.25rem,3.2vw,4.5rem)] py-[clamp(1.25rem,2.6vw,3.5rem)]"
                 >
-                  <div className="max-w-3xl">
-                    <h2 className="text-4xl font-semibold tracking-tight sm:text-5xl">{slide.title}</h2>
-                    <p className="mt-4 text-lg text-slate-200/80 sm:text-xl">{slide.subtitle}</p>
-                    <ul className="mt-8 list-disc space-y-3 pl-5 text-base text-slate-100/85 sm:text-lg">
+                  <div className="w-full" style={{ maxWidth: "min(1500px, 92%)" }}>
+                    <h2
+                      className="font-semibold tracking-tight"
+                      style={{ fontSize: "clamp(2.25rem, 3.2vw, 4rem)", lineHeight: 1.05 }}
+                    >
+                      {slide.title}
+                    </h2>
+                    <p
+                      className="mt-4 text-slate-200/80"
+                      style={{ fontSize: "clamp(1.1rem, 1.35vw, 1.75rem)", lineHeight: 1.35 }}
+                    >
+                      {slide.subtitle}
+                    </p>
+                    <ul
+                      className="mt-8 list-disc space-y-[clamp(0.5rem,0.8vw,1rem)] pl-5 text-slate-100/85"
+                      style={{ fontSize: "clamp(1rem, 1.05vw, 1.35rem)", lineHeight: 1.45 }}
+                    >
                       {slide.bullets.map((bullet) => (
                         <li key={bullet}>{bullet}</li>
                       ))}
