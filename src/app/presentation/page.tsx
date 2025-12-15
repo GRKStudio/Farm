@@ -1,13 +1,32 @@
 "use client";
 
 import Link from "next/link";
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
 export default function PresentationPage() {
   const [isStarted, setIsStarted] = useState(false);
   const [logoText, setLogoText] = useState("");
   const [taglineText, setTaglineText] = useState("");
   const [introComplete, setIntroComplete] = useState(false);
+  const [introShiftPx, setIntroShiftPx] = useState(0);
+  const [cursorVisible, setCursorVisible] = useState(true);
+
+  const slideFrameRef = useRef<HTMLDivElement | null>(null);
+  const taglineMeasureRef = useRef<HTMLSpanElement | null>(null);
+
+  const introLogoFinal = "CODƆ";
+  const introTaglineFinal = " - код изменяющий будущее";
+
+  const computeIntroShift = useCallback(() => {
+    const slideWidth = slideFrameRef.current?.getBoundingClientRect().width ?? 0;
+    const taglineWidth = taglineMeasureRef.current?.getBoundingClientRect().width ?? 0;
+
+    if (!slideWidth || !taglineWidth) return 0;
+
+    const maxShift = slideWidth * 0.32;
+    const desiredShift = Math.min(taglineWidth / 2, maxShift);
+    return -desiredShift;
+  }, []);
 
   const slides = useMemo(
     () => [
@@ -131,8 +150,9 @@ export default function PresentationPage() {
     setLogoText("");
     setTaglineText("");
     setIntroComplete(false);
+    setIntroShiftPx(0);
 
-    const letters = ["C", "O", "D", "C"];
+    const letters = introLogoFinal.split("");
     let i = 0;
     let delayTimer: number | undefined;
     let fastTimer: number | undefined;
@@ -143,29 +163,54 @@ export default function PresentationPage() {
 
       if (i >= letters.length) {
         window.clearInterval(slowTimer);
+
+        const shiftPx = computeIntroShift();
+        setIntroShiftPx(shiftPx);
+
         delayTimer = window.setTimeout(() => {
-          const slogan = " - код изменяющий будущее";
           let j = 0;
           fastTimer = window.setInterval(() => {
             j += 1;
-            setTaglineText(slogan.slice(0, j));
-            if (j >= slogan.length) {
+            setTaglineText(introTaglineFinal.slice(0, j));
+            if (j >= introTaglineFinal.length) {
               window.clearInterval(fastTimer);
-              setLogoText(letters.join(""));
-              setTaglineText(slogan);
+              setLogoText(introLogoFinal);
+              setTaglineText(introTaglineFinal);
               setIntroComplete(true);
             }
-          }, 28);
-        }, 500);
+          }, 22);
+        }, 420);
       }
-    }, 350);
+    }, 180);
 
     return () => {
       window.clearInterval(slowTimer);
       if (delayTimer) window.clearTimeout(delayTimer);
       if (fastTimer) window.clearInterval(fastTimer);
     };
+  }, [computeIntroShift, introLogoFinal, introTaglineFinal, isStarted]);
+
+  useEffect(() => {
+    if (!isStarted) return;
+
+    const timer = window.setInterval(() => {
+      setCursorVisible((current) => !current);
+    }, 520);
+
+    return () => window.clearInterval(timer);
   }, [isStarted]);
+
+  useEffect(() => {
+    if (!isStarted) return;
+    if (!introComplete) return;
+
+    const onResize = () => {
+      setIntroShiftPx(computeIntroShift());
+    };
+
+    window.addEventListener("resize", onResize);
+    return () => window.removeEventListener("resize", onResize);
+  }, [computeIntroShift, introComplete, isStarted]);
 
   return (
     <main className="relative min-h-screen overflow-hidden bg-[#05070f] text-white">
@@ -221,6 +266,14 @@ export default function PresentationPage() {
             onClick={() => {
               if (!isStarted) startPresentation();
             }}
+            onKeyDown={(event) => {
+              if (isStarted) return;
+              if (event.key === "Enter" || event.key === " ") {
+                event.preventDefault();
+                startPresentation();
+              }
+            }}
+            ref={slideFrameRef}
           >
             <div
               className="flex h-full w-full transition-transform duration-500 ease-out motion-reduce:transition-none"
@@ -228,8 +281,9 @@ export default function PresentationPage() {
             >
               {slides.map((slide, index) => {
                 if (index === 0) {
-                  const displayLogo = introComplete ? "CODC" : logoText;
-                  const displayTagline = introComplete ? " - код изменяющий будущее" : taglineText;
+                  const displayLogo = introComplete ? introLogoFinal : logoText;
+                  const displayTagline = introComplete ? introTaglineFinal : taglineText;
+                  const displayLine = `${displayLogo}${displayTagline}`;
 
                   return (
                     <article
@@ -257,57 +311,63 @@ export default function PresentationPage() {
                         </div>
                       )}
 
-                      <div className="relative z-10 flex w-full flex-col items-center justify-center gap-5 text-center">
-                        <div
-                          className="font-semibold tracking-tight"
-                          style={{
-                            fontFamily:
-                              "ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, \"Apple Color Emoji\", \"Segoe UI Emoji\"",
-                            fontWeight: 800,
-                            fontSize: "clamp(4.25rem, 10vw, 9rem)",
-                            lineHeight: 0.9,
-                            letterSpacing: "0.02em",
-                            background: "linear-gradient(90deg, #2dd4bf, #22d3ee, #38bdf8)",
-                            WebkitBackgroundClip: "text",
-                            backgroundClip: "text",
-                            color: "transparent",
-                            filter: "drop-shadow(0 24px 70px rgba(45, 212, 191, 0.28))",
-                            userSelect: "none",
-                          }}
-                          aria-label="CODC"
-                        >
-                          {displayLogo.split("").map((ch, charIndex) => {
-                            const isLast = charIndex === 3;
-                            return (
-                              <span
-                                key={`${ch}-${charIndex}`}
+                      <div className="relative z-10 flex w-full flex-col items-center justify-center gap-6">
+                        <div className="relative w-full rounded-[2rem] border border-white/10 bg-black/35 px-[clamp(1rem,2.6vw,2.25rem)] py-[clamp(0.9rem,2.1vw,1.9rem)] backdrop-blur">
+                          <div className="flex items-center gap-2 text-xs uppercase tracking-[0.3em] text-slate-200/60">
+                            <span className="h-2 w-2 rounded-full bg-rose-400/70" />
+                            <span className="h-2 w-2 rounded-full bg-amber-400/70" />
+                            <span className="h-2 w-2 rounded-full bg-emerald-400/70" />
+                            <span className="ml-2">terminal</span>
+                          </div>
+
+                          <div className="mt-6 flex w-full justify-center">
+                            <div
+                              className="transition-transform duration-[420ms] ease-out motion-reduce:transition-none"
+                              style={{ transform: `translateX(${isStarted ? introShiftPx : 0}px)` }}
+                            >
+                              <div
+                                className="text-center"
                                 style={{
-                                  display: "inline-block",
-                                  transform: isLast ? "scaleX(-1)" : undefined,
+                                  fontFamily:
+                                    "ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, \"Liberation Mono\", \"Courier New\", monospace",
+                                  fontWeight: 700,
+                                  fontSize: "clamp(1.4rem, 4.2vw, 4.8rem)",
+                                  lineHeight: 1.05,
+                                  letterSpacing: "0.02em",
+                                  color: "rgba(229, 231, 235, 0.95)",
+                                  whiteSpace: "pre",
+                                  userSelect: "none",
                                 }}
+                                aria-label="CODC"
                               >
-                                {ch}
-                              </span>
-                            );
-                          })}
+                                <span style={{ color: "rgba(45, 212, 191, 0.95)" }}>{displayLine}</span>
+                                <span style={{ opacity: cursorVisible && isStarted ? 1 : 0 }} aria-hidden>
+                                  _
+                                </span>
+                              </div>
+                            </div>
+                          </div>
+
                           <span
+                            ref={taglineMeasureRef}
                             style={{
-                              opacity: isStarted ? 1 : 0.35,
-                              color: "rgba(248, 250, 252, 0.88)",
-                              WebkitTextFillColor: "rgba(248, 250, 252, 0.88)",
-                              fontSize: "0.24em",
+                              position: "absolute",
+                              visibility: "hidden",
+                              whiteSpace: "pre",
+                              fontFamily:
+                                "ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, \"Liberation Mono\", \"Courier New\", monospace",
+                              fontWeight: 700,
+                              fontSize: "clamp(1.4rem, 4.2vw, 4.8rem)",
+                              lineHeight: 1.05,
                               letterSpacing: "0.02em",
-                              marginLeft: "0.2em",
+                              pointerEvents: "none",
                             }}
                           >
-                            {displayTagline}
+                            {introTaglineFinal}
                           </span>
                         </div>
 
-                        <div
-                          className="max-w-[min(1200px,90%)] text-slate-200/70"
-                          style={{ fontSize: "clamp(0.95rem, 1.25vw, 1.25rem)" }}
-                        >
+                        <div className="max-w-[min(1200px,92%)] text-center text-slate-200/70" style={{ fontSize: "clamp(0.95rem, 1.25vw, 1.25rem)" }}>
                           {isStarted ? "←/→ для переключения слайдов" : "Готово к запуску"}
                         </div>
                       </div>
