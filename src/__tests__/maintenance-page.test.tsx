@@ -37,6 +37,6 @@ describe("MaintenancePage", () => {
     ).toBeInTheDocument();
 
     expect(screen.getByRole("link", { name: /вернуться на главную/i })).toHaveAttribute("href", "/");
-    expect(screen.getByRole("button", { name: /скоро/i })).toBeDisabled();
+    expect(screen.getByRole("link", { name: /скоро/i })).toHaveAttribute("href", "/presentation");
   });
 });

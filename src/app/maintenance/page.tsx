@@ -38,14 +38,13 @@ export default function MaintenancePage() {
           >
             Вернуться на главную
           </Link>
-          <button
-            type="button"
-            disabled
-            className="inline-flex flex-1 items-center justify-center rounded-full border border-white/10 bg-white/5 px-8 py-3 text-base font-semibold text-slate-200/70 backdrop-blur transition disabled:cursor-not-allowed"
-            title="Скоро здесь будет переход на страницу статуса работ"
+          <Link
+            href="/presentation"
+            className="inline-flex flex-1 items-center justify-center rounded-full border border-white/10 bg-white/5 px-8 py-3 text-base font-semibold text-slate-200/90 backdrop-blur transition hover:bg-white/10"
+            title="Открыть презентацию"
           >
             Скоро
-          </button>
+          </Link>
         </div>
 
         <div className="max-w-2xl rounded-3xl border border-white/10 bg-white/5 px-6 py-5 text-left text-sm text-slate-200/80 backdrop-blur">
@@ -61,4 +60,3 @@ export default function MaintenancePage() {
     </main>
   );
 }
-

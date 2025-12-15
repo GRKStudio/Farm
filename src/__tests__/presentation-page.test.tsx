@@ -1,0 +1,21 @@
+import React from "react";
+import { render, screen, fireEvent } from "@testing-library/react";
+import { describe, expect, it } from "vitest";
+
+import PresentationPage from "@/app/presentation/page";
+
+describe("PresentationPage", () => {
+  it("renders 8-slide deck with navigation", () => {
+    render(<PresentationPage />);
+
+    expect(screen.getByRole("heading", { name: /a-farm/i })).toBeInTheDocument();
+    expect(screen.getByText("1 / 8")).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole("button", { name: /следующий/i }));
+    expect(screen.getByText("2 / 8")).toBeInTheDocument();
+
+    fireEvent.keyDown(window, { key: "ArrowLeft" });
+    expect(screen.getByText("1 / 8")).toBeInTheDocument();
+  });
+});
+
