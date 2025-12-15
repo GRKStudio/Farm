@@ -156,7 +156,7 @@ export default function PresentationPage() {
           <div
             className="relative overflow-hidden rounded-[2.5rem] border border-white/10 bg-white/5 backdrop-blur"
             style={{
-              height: "min(calc(100vh - 240px), calc((100vw - 48px) * 9 / 16))",
+              width: "min(calc(100vw - 48px), calc((100vh - 240px) * 16 / 9))",
               aspectRatio: "16 / 9",
             }}
           >
