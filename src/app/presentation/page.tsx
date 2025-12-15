@@ -14,7 +14,7 @@ export default function PresentationPage() {
   const slideFrameRef = useRef<HTMLDivElement | null>(null);
   const taglineMeasureRef = useRef<HTMLSpanElement | null>(null);
 
-  const introLogoFinal = "CODƆ";
+  const introLogoFinal = "CODC";
   const introTaglineFinal = " - код изменяющий будущее";
 
   const computeIntroShift = useCallback(() => {
@@ -283,7 +283,6 @@ export default function PresentationPage() {
                 if (index === 0) {
                   const displayLogo = introComplete ? introLogoFinal : logoText;
                   const displayTagline = introComplete ? introTaglineFinal : taglineText;
-                  const displayLine = `${displayLogo}${displayTagline}`;
 
                   return (
                     <article
@@ -340,7 +339,23 @@ export default function PresentationPage() {
                                 }}
                                 aria-label="CODC"
                               >
-                                <span style={{ color: "rgba(45, 212, 191, 0.95)" }}>{displayLine}</span>
+                                <span style={{ color: "rgba(45, 212, 191, 0.95)" }}>
+                                  {displayLogo.split("").map((ch, charIndex) => {
+                                    const isLast = charIndex === 3;
+                                    return (
+                                      <span
+                                        key={`${ch}-${charIndex}`}
+                                        style={{
+                                          display: "inline-block",
+                                          transform: isLast ? "scaleX(-1)" : undefined,
+                                        }}
+                                      >
+                                        {ch}
+                                      </span>
+                                    );
+                                  })}
+                                  {displayTagline}
+                                </span>
                                 <span style={{ opacity: cursorVisible && isStarted ? 1 : 0 }} aria-hidden>
                                   _
                                 </span>

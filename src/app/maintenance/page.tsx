@@ -43,7 +43,7 @@ export default function MaintenancePage() {
             className="inline-flex flex-1 items-center justify-center rounded-full border border-white/10 bg-white/5 px-8 py-3 text-base font-semibold text-slate-200/90 backdrop-blur transition hover:bg-white/10"
             title="Открыть презентацию"
           >
-            Презентация
+            Скоро
           </Link>
         </div>
 
