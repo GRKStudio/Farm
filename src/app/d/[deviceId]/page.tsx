@@ -1,13 +1,8 @@
-import MQTTProvider from "@/components/MQTTProvider";
-import DashboardInner from "./DashboardInner";
+import { redirect } from "next/navigation";
 
 export default async function DevicePage(
   { params }: { params: Promise<{ deviceId: string }> }
 ) {
-  const { deviceId } = await params; // ✅ новый способ
-  return (
-    <MQTTProvider>
-      <DashboardInner deviceId={decodeURIComponent(deviceId)} />
-    </MQTTProvider>
-  );
+  void params;
+  redirect("/maintenance");
 }
