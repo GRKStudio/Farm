@@ -8,24 +8,30 @@ export default function PresentationPage() {
   const [logoText, setLogoText] = useState("");
   const [taglineText, setTaglineText] = useState("");
   const [introComplete, setIntroComplete] = useState(false);
-  const [introShiftPx, setIntroShiftPx] = useState(0);
+  const [introLineWidthPx, setIntroLineWidthPx] = useState(0);
+  const [introPadLeftPx, setIntroPadLeftPx] = useState(0);
+  const [introShifted, setIntroShifted] = useState(false);
   const [cursorVisible, setCursorVisible] = useState(true);
 
   const slideFrameRef = useRef<HTMLDivElement | null>(null);
+  const logoMeasureRef = useRef<HTMLSpanElement | null>(null);
   const taglineMeasureRef = useRef<HTMLSpanElement | null>(null);
 
   const introLogoFinal = "CODC";
   const introTaglineFinal = " - код изменяющий будущее";
 
-  const computeIntroShift = useCallback(() => {
+  const computeIntroMetrics = useCallback(() => {
     const slideWidth = slideFrameRef.current?.getBoundingClientRect().width ?? 0;
+    const logoWidth = logoMeasureRef.current?.getBoundingClientRect().width ?? 0;
     const taglineWidth = taglineMeasureRef.current?.getBoundingClientRect().width ?? 0;
 
-    if (!slideWidth || !taglineWidth) return 0;
+    if (!slideWidth || !taglineWidth || !logoWidth) return null;
 
-    const maxShift = slideWidth * 0.32;
-    const desiredShift = Math.min(taglineWidth / 2, maxShift);
-    return -desiredShift;
+    const maxWidth = slideWidth * 0.92;
+    const lineWidth = Math.min(logoWidth + taglineWidth, maxWidth);
+    const padLeft = Math.max(0, Math.min(taglineWidth / 2, (lineWidth - logoWidth) / 2));
+
+    return { lineWidth, padLeft };
   }, []);
 
   const slides = useMemo(
@@ -150,7 +156,14 @@ export default function PresentationPage() {
     setLogoText("");
     setTaglineText("");
     setIntroComplete(false);
-    setIntroShiftPx(0);
+    setIntroShifted(false);
+
+    window.requestAnimationFrame(() => {
+      const metrics = computeIntroMetrics();
+      if (!metrics) return;
+      setIntroLineWidthPx(metrics.lineWidth);
+      setIntroPadLeftPx(metrics.padLeft);
+    });
 
     const letters = introLogoFinal.split("");
     let i = 0;
@@ -163,9 +176,8 @@ export default function PresentationPage() {
 
       if (i >= letters.length) {
         window.clearInterval(slowTimer);
-
-        const shiftPx = computeIntroShift();
-        setIntroShiftPx(shiftPx);
+        setIntroShifted(true);
+        setIntroPadLeftPx(0);
 
         delayTimer = window.setTimeout(() => {
           let j = 0;
@@ -179,7 +191,7 @@ export default function PresentationPage() {
               setIntroComplete(true);
             }
           }, 22);
-        }, 420);
+        }, 380);
       }
     }, 180);
 
@@ -188,7 +200,7 @@ export default function PresentationPage() {
       if (delayTimer) window.clearTimeout(delayTimer);
       if (fastTimer) window.clearInterval(fastTimer);
     };
-  }, [computeIntroShift, introLogoFinal, introTaglineFinal, isStarted]);
+  }, [computeIntroMetrics, introLogoFinal, introTaglineFinal, isStarted]);
 
   useEffect(() => {
     if (!isStarted) return;
@@ -202,15 +214,16 @@ export default function PresentationPage() {
 
   useEffect(() => {
     if (!isStarted) return;
-    if (!introComplete) return;
-
     const onResize = () => {
-      setIntroShiftPx(computeIntroShift());
+      const metrics = computeIntroMetrics();
+      if (!metrics) return;
+      setIntroLineWidthPx(metrics.lineWidth);
+      setIntroPadLeftPx(introShifted ? 0 : metrics.padLeft);
     };
 
     window.addEventListener("resize", onResize);
     return () => window.removeEventListener("resize", onResize);
-  }, [computeIntroShift, introComplete, isStarted]);
+  }, [computeIntroMetrics, introShifted, isStarted]);
 
   return (
     <main className="relative min-h-screen overflow-hidden bg-[#05070f] text-white">
@@ -311,31 +324,30 @@ export default function PresentationPage() {
                       )}
 
                       <div className="relative z-10 flex w-full flex-col items-center justify-center gap-6">
-                        <div className="relative w-full rounded-[2rem] border border-white/10 bg-black/35 px-[clamp(1rem,2.6vw,2.25rem)] py-[clamp(0.9rem,2.1vw,1.9rem)] backdrop-blur">
-                          <div className="flex items-center gap-2 text-xs uppercase tracking-[0.3em] text-slate-200/60">
-                            <span className="h-2 w-2 rounded-full bg-rose-400/70" />
-                            <span className="h-2 w-2 rounded-full bg-amber-400/70" />
-                            <span className="h-2 w-2 rounded-full bg-emerald-400/70" />
-                            <span className="ml-2">terminal</span>
-                          </div>
-
-                          <div className="mt-6 flex w-full justify-center">
+                        <div className="flex w-full justify-center">
+                          <div
+                            style={{
+                              width: introLineWidthPx ? `min(92%, ${introLineWidthPx}px)` : "auto",
+                            }}
+                          >
                             <div
-                              className="transition-transform duration-[420ms] ease-out motion-reduce:transition-none"
-                              style={{ transform: `translateX(${isStarted ? introShiftPx : 0}px)` }}
+                              style={{
+                                paddingLeft: isStarted ? `${introPadLeftPx}px` : undefined,
+                                transition: "padding-left 420ms ease-out",
+                              }}
                             >
                               <div
-                                className="text-center"
                                 style={{
                                   fontFamily:
                                     "ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, \"Liberation Mono\", \"Courier New\", monospace",
                                   fontWeight: 700,
-                                  fontSize: "clamp(1.4rem, 4.2vw, 4.8rem)",
+                                  fontSize: "clamp(1.2rem, 4.2vw, 4.8rem)",
                                   lineHeight: 1.05,
                                   letterSpacing: "0.02em",
                                   color: "rgba(229, 231, 235, 0.95)",
                                   whiteSpace: "pre",
                                   userSelect: "none",
+                                  textShadow: "0 18px 60px rgba(0, 0, 0, 0.45)",
                                 }}
                                 aria-label="CODC"
                               >
@@ -362,25 +374,42 @@ export default function PresentationPage() {
                               </div>
                             </div>
                           </div>
-
-                          <span
-                            ref={taglineMeasureRef}
-                            style={{
-                              position: "absolute",
-                              visibility: "hidden",
-                              whiteSpace: "pre",
-                              fontFamily:
-                                "ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, \"Liberation Mono\", \"Courier New\", monospace",
-                              fontWeight: 700,
-                              fontSize: "clamp(1.4rem, 4.2vw, 4.8rem)",
-                              lineHeight: 1.05,
-                              letterSpacing: "0.02em",
-                              pointerEvents: "none",
-                            }}
-                          >
-                            {introTaglineFinal}
-                          </span>
                         </div>
+
+                        <span
+                          ref={logoMeasureRef}
+                          style={{
+                            position: "absolute",
+                            visibility: "hidden",
+                            whiteSpace: "pre",
+                            fontFamily:
+                              "ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, \"Liberation Mono\", \"Courier New\", monospace",
+                            fontWeight: 700,
+                            fontSize: "clamp(1.2rem, 4.2vw, 4.8rem)",
+                            lineHeight: 1.05,
+                            letterSpacing: "0.02em",
+                            pointerEvents: "none",
+                          }}
+                        >
+                          {introLogoFinal}
+                        </span>
+                        <span
+                          ref={taglineMeasureRef}
+                          style={{
+                            position: "absolute",
+                            visibility: "hidden",
+                            whiteSpace: "pre",
+                            fontFamily:
+                              "ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, \"Liberation Mono\", \"Courier New\", monospace",
+                            fontWeight: 700,
+                            fontSize: "clamp(1.2rem, 4.2vw, 4.8rem)",
+                            lineHeight: 1.05,
+                            letterSpacing: "0.02em",
+                            pointerEvents: "none",
+                          }}
+                        >
+                          {introTaglineFinal}
+                        </span>
 
                         <div className="max-w-[min(1200px,92%)] text-center text-slate-200/70" style={{ fontSize: "clamp(0.95rem, 1.25vw, 1.25rem)" }}>
                           {isStarted ? "←/→ для переключения слайдов" : "Готово к запуску"}
