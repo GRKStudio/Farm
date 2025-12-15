@@ -11,6 +11,7 @@ describe("PresentationPage", () => {
     expect(screen.getByRole("heading", { name: /a-farm/i })).toBeInTheDocument();
     expect(screen.getByText("1 / 8")).toBeInTheDocument();
 
+    fireEvent.click(screen.getByRole("button", { name: /запустить презентацию/i }));
     fireEvent.click(screen.getByRole("button", { name: /следующий/i }));
     expect(screen.getByText("2 / 8")).toBeInTheDocument();
 
@@ -18,4 +19,3 @@ describe("PresentationPage", () => {
     expect(screen.getByText("1 / 8")).toBeInTheDocument();
   });
 });
-
