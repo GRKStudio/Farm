@@ -152,30 +152,38 @@ export default function PresentationPage() {
           </div>
         </header>
 
-        <section className="relative flex-1 overflow-hidden rounded-[2.5rem] border border-white/10 bg-white/5 backdrop-blur">
+        <section className="flex flex-1 items-center justify-center">
           <div
-            className="flex h-full w-full transition-transform duration-500 ease-out motion-reduce:transition-none"
-            style={{ transform: `translateX(-${slideIndex * 100}%)` }}
+            className="relative overflow-hidden rounded-[2.5rem] border border-white/10 bg-white/5 backdrop-blur"
+            style={{
+              width: "min(100%, calc((100vh - 240px) * 16 / 9))",
+              aspectRatio: "16 / 9",
+            }}
           >
-            {slides.map((slide, index) => (
-              <article
-                key={`${slide.title}-${index}`}
-                className="flex h-full w-full shrink-0 flex-col justify-center px-8 py-10 sm:px-12"
-              >
-                <div className="max-w-3xl">
-                  <h2 className="text-4xl font-semibold tracking-tight sm:text-5xl">{slide.title}</h2>
-                  <p className="mt-4 text-lg text-slate-200/80 sm:text-xl">{slide.subtitle}</p>
-                  <ul className="mt-8 list-disc space-y-3 pl-5 text-base text-slate-100/85 sm:text-lg">
-                    {slide.bullets.map((bullet) => (
-                      <li key={bullet}>{bullet}</li>
-                    ))}
-                  </ul>
-                </div>
-              </article>
-            ))}
-          </div>
+            <div
+              className="flex h-full w-full transition-transform duration-500 ease-out motion-reduce:transition-none"
+              style={{ transform: `translateX(-${slideIndex * 100}%)` }}
+            >
+              {slides.map((slide, index) => (
+                <article
+                  key={`${slide.title}-${index}`}
+                  className="flex h-full w-full shrink-0 flex-col justify-center px-8 py-10 sm:px-12"
+                >
+                  <div className="max-w-3xl">
+                    <h2 className="text-4xl font-semibold tracking-tight sm:text-5xl">{slide.title}</h2>
+                    <p className="mt-4 text-lg text-slate-200/80 sm:text-xl">{slide.subtitle}</p>
+                    <ul className="mt-8 list-disc space-y-3 pl-5 text-base text-slate-100/85 sm:text-lg">
+                      {slide.bullets.map((bullet) => (
+                        <li key={bullet}>{bullet}</li>
+                      ))}
+                    </ul>
+                  </div>
+                </article>
+              ))}
+            </div>
 
-          <div className="pointer-events-none absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-[#05070f] via-[#05070f]/40 to-transparent" />
+            <div className="pointer-events-none absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-[#05070f] via-[#05070f]/40 to-transparent" />
+          </div>
         </section>
 
         <footer className="text-center text-xs text-slate-400/90">

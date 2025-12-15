@@ -39,6 +39,14 @@ export default function Home() {
       <div className="home-glow pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_top_left,_rgba(77,163,255,0.22),_transparent_55%)]" />
       <div className="home-glow pointer-events-none absolute inset-y-0 left-1/2 hidden w-[640px] -translate-x-1/2 rounded-full bg-[radial-gradient(circle,_rgba(56,189,248,0.4),_transparent_70%)] blur-3xl lg:block" />
 
+      <div className="home-notice" role="region" aria-label="Презентация A-Farm">
+        <Link href="/presentation" className="home-notice-link">
+          <span className="home-notice-badge">NEW</span>
+          <span className="home-notice-text">Открыть презентацию A-Farm</span>
+          <span className="home-notice-cta">Открыть →</span>
+        </Link>
+      </div>
+
       <div className="home-wrapper">
         <section className="home-cta">
           <div className="home-cta-headline">
