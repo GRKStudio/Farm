@@ -6,7 +6,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
 import codcLogoPng from "./photo_2025-12-12_17-04-36.png";
 
-const LOGO_SIZE_PX = 512;
+const LOGO_SIZE_PX = 400;
 
 export default function PresentationPage() {
   const [isStarted, setIsStarted] = useState(false);
@@ -32,9 +32,9 @@ export default function PresentationPage() {
 
     if (!slideWidth || !taglineWidth || !logoWidth) return null;
 
-    const maxWidth = slideWidth * 0.96;
+    const maxWidth = Math.max(0, slideWidth - 32);
     const safeLogoWidth = Math.min(logoWidth, maxWidth);
-    const gapPx = 12;
+    const gapPx = 6;
     const safeFullWidth = Math.min(logoWidth + gapPx + taglineWidth, maxWidth);
     return { logoWidth: safeLogoWidth, fullWidth: safeFullWidth };
   }, []);
@@ -311,10 +311,10 @@ export default function PresentationPage() {
 	                style={{
 	                  width: brandPinned
 	                    ? introLogoWidthPx
-	                      ? `min(96%, ${introLogoWidthPx}px)`
+	                      ? `min(100%, ${introLogoWidthPx}px)`
 	                      : "auto"
 	                    : introCurrentWidthPx
-	                      ? `min(96%, ${introCurrentWidthPx}px)`
+	                      ? `min(100%, ${introCurrentWidthPx}px)`
 	                      : "auto",
 	                  height: `${LOGO_SIZE_PX}px`,
 	                  transition: "width 420ms ease-out",
@@ -325,7 +325,7 @@ export default function PresentationPage() {
 	                    display: "flex",
 	                    alignItems: "center",
 	                    justifyContent: brandPinned ? "flex-start" : (introShifted ? "flex-start" : "center"),
-		                    gap: "12px",
+		                    gap: "6px",
 	                    fontFamily:
 	                      "ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, \"Liberation Mono\", \"Courier New\", monospace",
 	                    fontWeight: 700,
