@@ -11,7 +11,6 @@ export default function PresentationPage() {
   const [taglineText, setTaglineText] = useState("");
   const [logoVisible, setLogoVisible] = useState(false);
   const [introLogoWidthPx, setIntroLogoWidthPx] = useState(0);
-  const [introFullWidthPx, setIntroFullWidthPx] = useState(0);
   const [introCurrentWidthPx, setIntroCurrentWidthPx] = useState(0);
   const [introShifted, setIntroShifted] = useState(false);
   const [cursorVisible, setCursorVisible] = useState(true);
@@ -170,24 +169,23 @@ export default function PresentationPage() {
       if (!metrics) return;
       introMetricsRef.current = metrics;
       setIntroLogoWidthPx(metrics.logoWidth);
-      setIntroFullWidthPx(metrics.fullWidth);
       setIntroCurrentWidthPx(metrics.logoWidth);
     });
 
-    let showTimer: number | undefined;
-    let shiftTimer: number | undefined;
     let delayTimer: number | undefined;
     let fastTimer: number | undefined;
 
-    showTimer = window.setTimeout(() => {
+    const showTimer = window.setTimeout(() => {
       setLogoVisible(true);
     }, 80);
 
-    shiftTimer = window.setTimeout(() => {
+    const shiftTimer = window.setTimeout(() => {
       setIntroShifted(true);
       const metrics = introMetricsRef.current ?? computeIntroMetrics();
-      if (metrics) introMetricsRef.current = metrics;
-      setIntroCurrentWidthPx(metrics?.fullWidth ?? introFullWidthPx);
+      if (metrics) {
+        introMetricsRef.current = metrics;
+        setIntroCurrentWidthPx(metrics.fullWidth);
+      }
 
       delayTimer = window.setTimeout(() => {
         let j = 0;
@@ -227,7 +225,6 @@ export default function PresentationPage() {
       if (!metrics) return;
       introMetricsRef.current = metrics;
       setIntroLogoWidthPx(metrics.logoWidth);
-      setIntroFullWidthPx(metrics.fullWidth);
       setIntroCurrentWidthPx(brandPinned ? metrics.logoWidth : (introShifted ? metrics.fullWidth : metrics.logoWidth));
     };
 
