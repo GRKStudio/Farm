@@ -277,19 +277,20 @@ export default function PresentationPage() {
     return () => window.clearInterval(timer);
   }, [isStarted]);
 
-  useEffect(() => {
-    if (!isStarted) return;
-    const onResize = () => {
-      const metrics = computeIntroMetrics();
-      if (!metrics) return;
-      introMetricsRef.current = metrics;
-      setIntroLogoWidthPx(metrics.logoWidth);
-      setIntroCurrentWidthPx(brandPinned ? metrics.logoWidth : (introShifted ? metrics.fullWidth : metrics.logoWidth));
-    };
+	  useEffect(() => {
+	    if (!isStarted) return;
+	    const onResize = () => {
+	      const metrics = computeIntroMetrics();
+	      if (!metrics) return;
+	      introMetricsRef.current = metrics;
+	      setIntroLogoWidthPx(metrics.logoWidth);
+	      setIntroCurrentWidthPx(brandPinned ? metrics.logoWidth : (introShifted ? metrics.fullWidth : metrics.logoWidth));
+	    };
 
-    window.addEventListener("resize", onResize);
-    return () => window.removeEventListener("resize", onResize);
-  }, [brandPinned, computeIntroMetrics, introShifted, isStarted]);
+	    onResize();
+	    window.addEventListener("resize", onResize);
+	    return () => window.removeEventListener("resize", onResize);
+	  }, [brandPinned, computeIntroMetrics, introShifted, isStarted, logoSizePx]);
 
   return (
     <main className="relative min-h-screen overflow-hidden bg-[#05070f] text-white">
@@ -394,17 +395,17 @@ export default function PresentationPage() {
 	              >
 	              <div
 	                style={{
-	                  width: brandPinned
-	                    ? introLogoWidthPx
-	                      ? `min(100%, ${introLogoWidthPx}px)`
-	                      : "auto"
-	                    : introCurrentWidthPx
-	                      ? `min(100%, ${introCurrentWidthPx}px)`
-	                      : "auto",
-		                  height: `${logoSizePx}px`,
-		                  transition: "width 420ms ease-out",
-		                }}
-		              >
+		                  width: brandPinned
+		                    ? introLogoWidthPx
+		                      ? `${introLogoWidthPx}px`
+		                      : "auto"
+		                    : introCurrentWidthPx
+		                      ? `${introCurrentWidthPx}px`
+		                      : "auto",
+			                  height: `${logoSizePx}px`,
+			                  transition: "width 420ms ease-out",
+			                }}
+			              >
 		                <div
 		                  style={{
 		                    display: "flex",
