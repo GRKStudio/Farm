@@ -6,7 +6,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
 import codcLogoPng from "./photo_2025-12-12_17-04-36.png";
 
-const LOGO_SIZE_PX = 400;
+const LOGO_SIZE_PX = 300;
 const INTRO_LINE_FONT_SIZE = "clamp(20px, 4vmin, 64px)";
 
 export default function PresentationPage() {
