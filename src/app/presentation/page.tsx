@@ -6,6 +6,8 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
 import codcLogoPng from "./photo_2025-12-12_17-04-36.png";
 
+const LOGO_SIZE_PX = 512;
+
 export default function PresentationPage() {
   const [isStarted, setIsStarted] = useState(false);
   const [taglineText, setTaglineText] = useState("");
@@ -32,8 +34,8 @@ export default function PresentationPage() {
 
     const maxWidth = slideWidth * 0.96;
     const safeLogoWidth = Math.min(logoWidth, maxWidth);
-    const extraPx = Math.max(10, Math.min(22, slideWidth * 0.012));
-    const safeFullWidth = Math.min(logoWidth + taglineWidth + extraPx, maxWidth);
+    const gapPx = 12;
+    const safeFullWidth = Math.min(logoWidth + gapPx + taglineWidth, maxWidth);
     return { logoWidth: safeLogoWidth, fullWidth: safeFullWidth };
   }, []);
 
@@ -304,7 +306,7 @@ export default function PresentationPage() {
                 filter: "drop-shadow(0 18px 60px rgba(0, 0, 0, 0.35))",
               }}
               aria-hidden
-	            >
+	              >
 	              <div
 	                style={{
 	                  width: brandPinned
@@ -314,34 +316,35 @@ export default function PresentationPage() {
 	                    : introCurrentWidthPx
 	                      ? `min(96%, ${introCurrentWidthPx}px)`
 	                      : "auto",
+	                  height: `${LOGO_SIZE_PX}px`,
 	                  transition: "width 420ms ease-out",
 	                }}
 	              >
-                <div
-                  style={{
-                    display: "flex",
-                    alignItems: "baseline",
-                    justifyContent: brandPinned ? "flex-start" : (introShifted ? "flex-start" : "center"),
-	                    gap: "0.22em",
-                    fontFamily:
-                      "ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, \"Liberation Mono\", \"Courier New\", monospace",
-                    fontWeight: 700,
-                    fontSize: "clamp(1.2rem, 4.2vw, 4.8rem)",
+	                <div
+	                  style={{
+	                    display: "flex",
+	                    alignItems: "center",
+	                    justifyContent: brandPinned ? "flex-start" : (introShifted ? "flex-start" : "center"),
+		                    gap: "12px",
+	                    fontFamily:
+	                      "ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, \"Liberation Mono\", \"Courier New\", monospace",
+	                    fontWeight: 700,
+	                    fontSize: "clamp(1.2rem, 4.2vw, 4.8rem)",
                     lineHeight: 1.05,
                     letterSpacing: "0.02em",
                     color: "rgba(45, 212, 191, 0.95)",
                     whiteSpace: "pre",
-                    userSelect: "none",
-                  }}
-                >
+	                    userSelect: "none",
+	                  }}
+	                >
 	                  <img
 	                    src={codcLogoPng.src}
 	                    alt=""
 	                    style={{
-	                      height: "1em",
-	                      width: "3.1em",
-	                      objectFit: "cover",
-	                      objectPosition: "center",
+	                      width: `${LOGO_SIZE_PX}px`,
+	                      height: `${LOGO_SIZE_PX}px`,
+	                      objectFit: "contain",
+	                      display: "block",
 	                      opacity: logoVisible || brandPinned ? 1 : 0,
 	                      transition: "opacity 220ms ease",
 	                    }}
@@ -399,21 +402,10 @@ export default function PresentationPage() {
                           style={{
                             position: "absolute",
                             visibility: "hidden",
-                            whiteSpace: "pre",
-                            fontFamily:
-                              "ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, \"Liberation Mono\", \"Courier New\", monospace",
-                            fontWeight: 700,
-                            fontSize: "clamp(1.2rem, 4.2vw, 4.8rem)",
-                            lineHeight: 1.05,
-                            letterSpacing: "0.02em",
                             pointerEvents: "none",
                           }}
                         >
-                          <img
-                            src={codcLogoPng.src}
-                            alt=""
-                            style={{ height: "1em", width: "3.1em", objectFit: "cover", objectPosition: "center" }}
-                          />
+                          <img src={codcLogoPng.src} alt="" width={LOGO_SIZE_PX} height={LOGO_SIZE_PX} />
                         </span>
 	                        <span
 	                          ref={taglineMeasureRef}
