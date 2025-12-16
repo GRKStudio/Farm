@@ -21,7 +21,7 @@ export default function PresentationPage() {
   const taglineMeasureRef = useRef<HTMLSpanElement | null>(null);
   const introMetricsRef = useRef<{ logoWidth: number; fullWidth: number } | null>(null);
 
-  const introTaglineFinal = " - код изменяющий будущее";
+  const introTaglineFinal = "- код изменяющий будущее";
 
   const computeIntroMetrics = useCallback(() => {
     const slideWidth = slideFrameRef.current?.getBoundingClientRect().width ?? 0;
@@ -30,9 +30,10 @@ export default function PresentationPage() {
 
     if (!slideWidth || !taglineWidth || !logoWidth) return null;
 
-    const maxWidth = slideWidth * 0.92;
+    const maxWidth = slideWidth * 0.96;
     const safeLogoWidth = Math.min(logoWidth, maxWidth);
-    const safeFullWidth = Math.min(logoWidth + taglineWidth, maxWidth);
+    const extraPx = Math.max(10, Math.min(22, slideWidth * 0.012));
+    const safeFullWidth = Math.min(logoWidth + taglineWidth + extraPx, maxWidth);
     return { logoWidth: safeLogoWidth, fullWidth: safeFullWidth };
   }, []);
 
@@ -127,6 +128,7 @@ export default function PresentationPage() {
   }, [isStarted, slides.length]);
 
   const startPresentation = useCallback(() => {
+    setLogoVisible(true);
     setIsStarted(true);
   }, []);
 
@@ -159,7 +161,7 @@ export default function PresentationPage() {
     if (!isStarted) return;
 
     setSlideIndex(0);
-    setLogoVisible(false);
+    setLogoVisible(true);
     setTaglineText("");
     setIntroShifted(false);
     setBrandPinned(false);
@@ -174,10 +176,6 @@ export default function PresentationPage() {
 
     let delayTimer: number | undefined;
     let fastTimer: number | undefined;
-
-    const showTimer = window.setTimeout(() => {
-      setLogoVisible(true);
-    }, 80);
 
     const shiftTimer = window.setTimeout(() => {
       setIntroShifted(true);
@@ -201,7 +199,6 @@ export default function PresentationPage() {
     }, 560);
 
     return () => {
-      if (showTimer) window.clearTimeout(showTimer);
       if (shiftTimer) window.clearTimeout(shiftTimer);
       if (delayTimer) window.clearTimeout(delayTimer);
       if (fastTimer) window.clearInterval(fastTimer);
@@ -307,25 +304,25 @@ export default function PresentationPage() {
                 filter: "drop-shadow(0 18px 60px rgba(0, 0, 0, 0.35))",
               }}
               aria-hidden
-            >
-              <div
-                style={{
-                  width: brandPinned
-                    ? introLogoWidthPx
-                      ? `min(92%, ${introLogoWidthPx}px)`
-                      : "auto"
-                    : introCurrentWidthPx
-                      ? `min(92%, ${introCurrentWidthPx}px)`
-                      : "auto",
-                  transition: "width 420ms ease-out",
-                }}
-              >
+	            >
+	              <div
+	                style={{
+	                  width: brandPinned
+	                    ? introLogoWidthPx
+	                      ? `min(96%, ${introLogoWidthPx}px)`
+	                      : "auto"
+	                    : introCurrentWidthPx
+	                      ? `min(96%, ${introCurrentWidthPx}px)`
+	                      : "auto",
+	                  transition: "width 420ms ease-out",
+	                }}
+	              >
                 <div
                   style={{
                     display: "flex",
                     alignItems: "baseline",
                     justifyContent: brandPinned ? "flex-start" : (introShifted ? "flex-start" : "center"),
-                    gap: "0.6em",
+	                    gap: "0.22em",
                     fontFamily:
                       "ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, \"Liberation Mono\", \"Courier New\", monospace",
                     fontWeight: 700,
@@ -337,29 +334,26 @@ export default function PresentationPage() {
                     userSelect: "none",
                   }}
                 >
-                  <img
-                    src={codcLogoPng.src}
-                    alt=""
-                    style={{
-                      height: "1em",
-                      width: "3.1em",
-                      objectFit: "cover",
-                      objectPosition: "center",
-                      opacity: logoVisible || brandPinned ? 1 : 0,
-                      transform: logoVisible || brandPinned ? "scale(1)" : "scale(0.98)",
-                      transition: "opacity 320ms ease, transform 320ms ease",
-                    }}
-                  />
-                  <span
-                    style={{
-                      opacity: brandPinned ? 0 : 1,
-                      maxWidth: brandPinned ? 0 : "2000px",
-                      overflow: "hidden",
-                      transition: "opacity 220ms ease, max-width 420ms ease",
-                    }}
-                  >
-                    {taglineText}
-                  </span>
+	                  <img
+	                    src={codcLogoPng.src}
+	                    alt=""
+	                    style={{
+	                      height: "1em",
+	                      width: "3.1em",
+	                      objectFit: "cover",
+	                      objectPosition: "center",
+	                      opacity: logoVisible || brandPinned ? 1 : 0,
+	                      transition: "opacity 220ms ease",
+	                    }}
+	                  />
+	                  <span
+	                    style={{
+	                      opacity: brandPinned ? 0 : 1,
+	                      transition: "opacity 220ms ease",
+	                    }}
+	                  >
+	                    {taglineText}
+	                  </span>
                   <span style={{ opacity: cursorVisible && isStarted && !brandPinned ? 1 : 0 }} aria-hidden>
                     _
                   </span>
@@ -421,23 +415,23 @@ export default function PresentationPage() {
                             style={{ height: "1em", width: "3.1em", objectFit: "cover", objectPosition: "center" }}
                           />
                         </span>
-                        <span
-                          ref={taglineMeasureRef}
-                          style={{
-                            position: "absolute",
-                            visibility: "hidden",
-                            whiteSpace: "pre",
+	                        <span
+	                          ref={taglineMeasureRef}
+	                          style={{
+	                            position: "absolute",
+	                            visibility: "hidden",
+	                            whiteSpace: "pre",
                             fontFamily:
                               "ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, \"Liberation Mono\", \"Courier New\", monospace",
                             fontWeight: 700,
                             fontSize: "clamp(1.2rem, 4.2vw, 4.8rem)",
                             lineHeight: 1.05,
                             letterSpacing: "0.02em",
-                            pointerEvents: "none",
-                          }}
-                        >
-                          {introTaglineFinal}
-                        </span>
+	                            pointerEvents: "none",
+	                          }}
+	                        >
+	                          {introTaglineFinal}_
+	                        </span>
 
                         <div className="max-w-[min(1200px,92%)] text-center text-slate-200/70" style={{ fontSize: "clamp(0.95rem, 1.25vw, 1.25rem)" }}>
                           {isStarted ? "" : "Готово к запуску"}
