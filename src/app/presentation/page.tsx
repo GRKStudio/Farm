@@ -440,7 +440,7 @@ export default function PresentationPage() {
                         </span>
 
                         <div className="max-w-[min(1200px,92%)] text-center text-slate-200/70" style={{ fontSize: "clamp(0.95rem, 1.25vw, 1.25rem)" }}>
-                          {isStarted ? "←/→ для переключения слайдов" : "Готово к запуску"}
+                          {isStarted ? "" : "Готово к запуску"}
                         </div>
                       </div>
                     </article>
