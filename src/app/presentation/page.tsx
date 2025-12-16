@@ -7,6 +7,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import codcLogoPng from "./photo_2025-12-12_17-04-36.png";
 
 const LOGO_SIZE_PX = 400;
+const INTRO_LINE_FONT_SIZE = "clamp(20px, 4vmin, 64px)";
 
 export default function PresentationPage() {
   const [isStarted, setIsStarted] = useState(false);
@@ -329,11 +330,11 @@ export default function PresentationPage() {
 	                    fontFamily:
 	                      "ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, \"Liberation Mono\", \"Courier New\", monospace",
 	                    fontWeight: 700,
-	                    fontSize: "clamp(1.2rem, 4.2vw, 4.8rem)",
-                    lineHeight: 1.05,
-                    letterSpacing: "0.02em",
-                    color: "rgba(45, 212, 191, 0.95)",
-                    whiteSpace: "pre",
+	                    fontSize: INTRO_LINE_FONT_SIZE,
+	                    lineHeight: 1.05,
+	                    letterSpacing: "0.02em",
+	                    color: "rgba(45, 212, 191, 0.95)",
+	                    whiteSpace: "pre",
 	                    userSelect: "none",
 	                  }}
 	                >
@@ -407,22 +408,22 @@ export default function PresentationPage() {
                         >
                           <img src={codcLogoPng.src} alt="" width={LOGO_SIZE_PX} height={LOGO_SIZE_PX} />
                         </span>
-	                        <span
-	                          ref={taglineMeasureRef}
-	                          style={{
-	                            position: "absolute",
-	                            visibility: "hidden",
-	                            whiteSpace: "pre",
+                        <span
+                          ref={taglineMeasureRef}
+                          style={{
+                            position: "absolute",
+                            visibility: "hidden",
+                            whiteSpace: "pre",
                             fontFamily:
                               "ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, \"Liberation Mono\", \"Courier New\", monospace",
                             fontWeight: 700,
-                            fontSize: "clamp(1.2rem, 4.2vw, 4.8rem)",
+                            fontSize: INTRO_LINE_FONT_SIZE,
                             lineHeight: 1.05,
                             letterSpacing: "0.02em",
-	                            pointerEvents: "none",
-	                          }}
-	                        >
-	                          {introTaglineFinal}_
+                            pointerEvents: "none",
+                          }}
+                        >
+                          {introTaglineFinal}_
 	                        </span>
 
                         <div className="max-w-[min(1200px,92%)] text-center text-slate-200/70" style={{ fontSize: "clamp(0.95rem, 1.25vw, 1.25rem)" }}>
