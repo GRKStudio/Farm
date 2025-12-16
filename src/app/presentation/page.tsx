@@ -1,67 +1,21 @@
+/* eslint-disable @next/next/no-img-element */
 "use client";
 
 import Link from "next/link";
-import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
-function CodcLogoLetter({ kind }: { kind: "cLeft" | "o" | "d" | "cRight" }) {
-  const common = {
-    stroke: "url(#g)",
-    strokeWidth: 70,
-    fill: "none",
-    strokeLinecap: "butt" as const,
-    strokeLinejoin: "round" as const,
-  };
-
-  return (
-    <svg viewBox="0 0 300 300" aria-hidden style={{ display: "block", height: "1em", width: "auto" }}>
-      <defs>
-        <linearGradient id="g" x1="0" y1="0" x2="300" y2="0" gradientUnits="userSpaceOnUse">
-          <stop offset="0" stopColor="#2dd4bf" />
-          <stop offset="1" stopColor="#38bdf8" />
-        </linearGradient>
-      </defs>
-      {kind === "cLeft" && <path d="M 205 55 A 110 110 0 1 0 205 245" {...common} />}
-      {kind === "o" && <circle cx="150" cy="150" r="110" {...common} />}
-      {kind === "d" && <path d="M 95 245 L 95 55 L 150 55 A 110 110 0 0 1 150 245 L 95 245" {...common} />}
-      {kind === "cRight" && <path d="M 95 245 A 110 110 0 1 0 95 55" {...common} />}
-    </svg>
-  );
-}
-
-function CodcLogo({ revealedCount }: { revealedCount: number }) {
-  const letters: Array<ReactNode> = [
-    <CodcLogoLetter key="cLeft" kind="cLeft" />,
-    <CodcLogoLetter key="o" kind="o" />,
-    <CodcLogoLetter key="d" kind="d" />,
-    <CodcLogoLetter key="cRight" kind="cRight" />,
-  ];
-
-  return (
-    <span
-      aria-hidden
-      style={{
-        display: "inline-flex",
-        alignItems: "center",
-        gap: "0.12em",
-        filter: "drop-shadow(0 18px 60px rgba(45, 212, 191, 0.22))",
-        transform: "translateY(0.05em)",
-      }}
-    >
-      {letters.slice(0, Math.max(0, Math.min(4, revealedCount)))}
-    </span>
-  );
-}
+import codcLogoPng from "./photo_2025-12-12_17-04-36.png";
 
 export default function PresentationPage() {
   const [isStarted, setIsStarted] = useState(false);
   const [taglineText, setTaglineText] = useState("");
-  const [introComplete, setIntroComplete] = useState(false);
-  const [logoStep, setLogoStep] = useState(0);
+  const [logoVisible, setLogoVisible] = useState(false);
   const [introLogoWidthPx, setIntroLogoWidthPx] = useState(0);
   const [introFullWidthPx, setIntroFullWidthPx] = useState(0);
   const [introCurrentWidthPx, setIntroCurrentWidthPx] = useState(0);
   const [introShifted, setIntroShifted] = useState(false);
   const [cursorVisible, setCursorVisible] = useState(true);
+  const [brandPinned, setBrandPinned] = useState(false);
 
   const slideFrameRef = useRef<HTMLDivElement | null>(null);
   const logoMeasureRef = useRef<HTMLSpanElement | null>(null);
@@ -178,6 +132,10 @@ export default function PresentationPage() {
   }, []);
 
   useEffect(() => {
+    if (slideIndex > 0) setBrandPinned(true);
+  }, [slideIndex]);
+
+  useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.defaultPrevented) return;
       if (!isStarted) return;
@@ -202,10 +160,10 @@ export default function PresentationPage() {
     if (!isStarted) return;
 
     setSlideIndex(0);
-    setLogoStep(0);
+    setLogoVisible(false);
     setTaglineText("");
-    setIntroComplete(false);
     setIntroShifted(false);
+    setBrandPinned(false);
 
     window.requestAnimationFrame(() => {
       const metrics = computeIntroMetrics();
@@ -216,38 +174,37 @@ export default function PresentationPage() {
       setIntroCurrentWidthPx(metrics.logoWidth);
     });
 
-    let i = 0;
+    let showTimer: number | undefined;
+    let shiftTimer: number | undefined;
     let delayTimer: number | undefined;
     let fastTimer: number | undefined;
 
-    const slowTimer = window.setInterval(() => {
-      i += 1;
-      setLogoStep(i);
+    showTimer = window.setTimeout(() => {
+      setLogoVisible(true);
+    }, 80);
 
-      if (i >= 4) {
-        window.clearInterval(slowTimer);
-        setIntroShifted(true);
-        const metrics = introMetricsRef.current ?? computeIntroMetrics();
-        if (metrics) introMetricsRef.current = metrics;
-        setIntroCurrentWidthPx(metrics?.fullWidth ?? introFullWidthPx);
+    shiftTimer = window.setTimeout(() => {
+      setIntroShifted(true);
+      const metrics = introMetricsRef.current ?? computeIntroMetrics();
+      if (metrics) introMetricsRef.current = metrics;
+      setIntroCurrentWidthPx(metrics?.fullWidth ?? introFullWidthPx);
 
-        delayTimer = window.setTimeout(() => {
-          let j = 0;
-          fastTimer = window.setInterval(() => {
-            j += 1;
-            setTaglineText(introTaglineFinal.slice(0, j));
-            if (j >= introTaglineFinal.length) {
-              window.clearInterval(fastTimer);
-              setTaglineText(introTaglineFinal);
-              setIntroComplete(true);
-            }
-          }, 22);
-        }, 420);
-      }
-    }, 180);
+      delayTimer = window.setTimeout(() => {
+        let j = 0;
+        fastTimer = window.setInterval(() => {
+          j += 1;
+          setTaglineText(introTaglineFinal.slice(0, j));
+          if (j >= introTaglineFinal.length) {
+            window.clearInterval(fastTimer);
+            setTaglineText(introTaglineFinal);
+          }
+        }, 22);
+      }, 160);
+    }, 560);
 
     return () => {
-      window.clearInterval(slowTimer);
+      if (showTimer) window.clearTimeout(showTimer);
+      if (shiftTimer) window.clearTimeout(shiftTimer);
       if (delayTimer) window.clearTimeout(delayTimer);
       if (fastTimer) window.clearInterval(fastTimer);
     };
@@ -271,12 +228,12 @@ export default function PresentationPage() {
       introMetricsRef.current = metrics;
       setIntroLogoWidthPx(metrics.logoWidth);
       setIntroFullWidthPx(metrics.fullWidth);
-      setIntroCurrentWidthPx(introShifted ? metrics.fullWidth : metrics.logoWidth);
+      setIntroCurrentWidthPx(brandPinned ? metrics.logoWidth : (introShifted ? metrics.fullWidth : metrics.logoWidth));
     };
 
     window.addEventListener("resize", onResize);
     return () => window.removeEventListener("resize", onResize);
-  }, [computeIntroMetrics, introShifted, isStarted]);
+  }, [brandPinned, computeIntroMetrics, introShifted, isStarted]);
 
   return (
     <main className="relative min-h-screen overflow-hidden bg-[#05070f] text-white">
@@ -342,13 +299,83 @@ export default function PresentationPage() {
             ref={slideFrameRef}
           >
             <div
+              className="pointer-events-none absolute z-20"
+              style={{
+                top: brandPinned ? "clamp(14px, 1.6vw, 28px)" : "50%",
+                left: brandPinned ? "clamp(14px, 1.6vw, 28px)" : "50%",
+                transform: brandPinned ? "translate(0, 0) scale(0.55)" : "translate(-50%, -50%) scale(1)",
+                transformOrigin: "top left",
+                transition: "top 520ms ease, left 520ms ease, transform 520ms ease, opacity 320ms ease",
+                opacity: isStarted ? 1 : 0,
+                filter: "drop-shadow(0 18px 60px rgba(0, 0, 0, 0.35))",
+              }}
+              aria-hidden
+            >
+              <div
+                style={{
+                  width: brandPinned
+                    ? introLogoWidthPx
+                      ? `min(92%, ${introLogoWidthPx}px)`
+                      : "auto"
+                    : introCurrentWidthPx
+                      ? `min(92%, ${introCurrentWidthPx}px)`
+                      : "auto",
+                  transition: "width 420ms ease-out",
+                }}
+              >
+                <div
+                  style={{
+                    display: "flex",
+                    alignItems: "baseline",
+                    justifyContent: brandPinned ? "flex-start" : (introShifted ? "flex-start" : "center"),
+                    gap: "0.6em",
+                    fontFamily:
+                      "ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, \"Liberation Mono\", \"Courier New\", monospace",
+                    fontWeight: 700,
+                    fontSize: "clamp(1.2rem, 4.2vw, 4.8rem)",
+                    lineHeight: 1.05,
+                    letterSpacing: "0.02em",
+                    color: "rgba(45, 212, 191, 0.95)",
+                    whiteSpace: "pre",
+                    userSelect: "none",
+                  }}
+                >
+                  <img
+                    src={codcLogoPng.src}
+                    alt=""
+                    style={{
+                      height: "1em",
+                      width: "3.1em",
+                      objectFit: "cover",
+                      objectPosition: "center",
+                      opacity: logoVisible || brandPinned ? 1 : 0,
+                      transform: logoVisible || brandPinned ? "scale(1)" : "scale(0.98)",
+                      transition: "opacity 320ms ease, transform 320ms ease",
+                    }}
+                  />
+                  <span
+                    style={{
+                      opacity: brandPinned ? 0 : 1,
+                      maxWidth: brandPinned ? 0 : "2000px",
+                      overflow: "hidden",
+                      transition: "opacity 220ms ease, max-width 420ms ease",
+                    }}
+                  >
+                    {taglineText}
+                  </span>
+                  <span style={{ opacity: cursorVisible && isStarted && !brandPinned ? 1 : 0 }} aria-hidden>
+                    _
+                  </span>
+                </div>
+              </div>
+            </div>
+
+            <div
               className="flex h-full w-full transition-transform duration-500 ease-out motion-reduce:transition-none"
               style={{ transform: `translateX(-${slideIndex * 100}%)` }}
             >
               {slides.map((slide, index) => {
                 if (index === 0) {
-                  const displayTagline = introComplete ? introTaglineFinal : taglineText;
-
                   return (
                     <article
                       key={`${slide.title}-${index}`}
@@ -376,45 +403,6 @@ export default function PresentationPage() {
                       )}
 
                       <div className="relative z-10 flex w-full flex-col items-center justify-center gap-6">
-                        <div className="flex w-full justify-center">
-                          <div
-                            style={{
-                              width: introCurrentWidthPx
-                                ? `min(92%, ${introCurrentWidthPx}px)`
-                                : introLogoWidthPx
-                                  ? `min(92%, ${introLogoWidthPx}px)`
-                                  : "auto",
-                              transition: "width 420ms ease-out",
-                            }}
-                          >
-                            <div
-                              style={{
-                                display: "flex",
-                                alignItems: "baseline",
-                                justifyContent: introShifted ? "flex-start" : "center",
-                                gap: "0.3em",
-                                fontFamily:
-                                  "ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, \"Liberation Mono\", \"Courier New\", monospace",
-                                fontWeight: 700,
-                                fontSize: "clamp(1.2rem, 4.2vw, 4.8rem)",
-                                lineHeight: 1.05,
-                                letterSpacing: "0.02em",
-                                color: "rgba(45, 212, 191, 0.95)",
-                                whiteSpace: "pre",
-                                userSelect: "none",
-                                textShadow: "0 18px 60px rgba(0, 0, 0, 0.45)",
-                              }}
-                              aria-label="CODC"
-                            >
-                              <CodcLogo revealedCount={introComplete ? 4 : logoStep} />
-                              <span>{displayTagline}</span>
-                              <span style={{ opacity: cursorVisible && isStarted ? 1 : 0 }} aria-hidden>
-                                _
-                              </span>
-                            </div>
-                          </div>
-                        </div>
-
                         <span
                           ref={logoMeasureRef}
                           style={{
@@ -430,7 +418,11 @@ export default function PresentationPage() {
                             pointerEvents: "none",
                           }}
                         >
-                          <CodcLogo revealedCount={4} />
+                          <img
+                            src={codcLogoPng.src}
+                            alt=""
+                            style={{ height: "1em", width: "3.1em", objectFit: "cover", objectPosition: "center" }}
+                          />
                         </span>
                         <span
                           ref={taglineMeasureRef}
