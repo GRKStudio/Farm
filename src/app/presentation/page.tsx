@@ -581,7 +581,16 @@ export default function PresentationPage() {
                         </div>
                       </div>
 
-                      <div className="absolute inset-x-0 bottom-0 flex w-full items-end">
+                      <div
+                        className="absolute flex w-full items-end"
+                        style={{
+                          left: 0,
+                          right: 0,
+                          bottom: "clamp(18px, 2.4vw, 44px)",
+                          paddingLeft: "clamp(26px, 4.2vw, 92px)",
+                          paddingRight: "clamp(26px, 4.2vw, 92px)",
+                        }}
+                      >
                         <div className="flex w-full items-start justify-between gap-[clamp(14px,2.2vw,52px)]">
                           <div className="flex flex-col items-center">
                             <img
