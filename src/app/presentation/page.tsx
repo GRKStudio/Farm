@@ -5,6 +5,9 @@ import Link from "next/link";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
 import codcLogoPng from "./photo_2025-12-12_17-04-36.png";
+import quantLogoPng from "./quantLogo.png";
+import test1Png from "./test1.png";
+import test2Png from "./test2.png";
 
 const INTRO_LINE_FONT_SIZE = "clamp(20px, 4vmin, 64px)";
 const MONITOR_WARNING_STORAGE_KEY = "presentation_monitor_warning_dismissed_v1";
@@ -195,7 +198,7 @@ export default function PresentationPage() {
   }, []);
 
   useEffect(() => {
-    if (slideIndex > 0) setBrandPinned(true);
+    setBrandPinned(slideIndex > 1);
   }, [slideIndex]);
 
   useEffect(() => {
@@ -388,7 +391,7 @@ export default function PresentationPage() {
                 transform: brandPinned ? "translate(0, 0) scale(0.55)" : "translate(-50%, -50%) scale(1)",
                 transformOrigin: "top left",
                 transition: "top 520ms ease, left 520ms ease, transform 520ms ease, opacity 320ms ease",
-                opacity: isStarted ? 1 : 0,
+                opacity: isStarted && slideIndex !== 1 ? 1 : 0,
                 filter: "drop-shadow(0 18px 60px rgba(0, 0, 0, 0.35))",
               }}
               aria-hidden
@@ -530,6 +533,97 @@ export default function PresentationPage() {
 
                         <div className="max-w-[min(1200px,92%)] text-center text-slate-200/70" style={{ fontSize: "clamp(0.95rem, 1.25vw, 1.25rem)" }}>
                           {isStarted ? "" : "Готово к запуску"}
+                        </div>
+                      </div>
+                    </article>
+                  );
+                }
+
+                if (index === 1) {
+                  return (
+                    <article
+                      key="team-slide"
+                      className="relative flex h-full w-full shrink-0 flex-col px-[clamp(1.25rem,3.2vw,4.5rem)] py-[clamp(1.25rem,2.6vw,3.5rem)]"
+                    >
+                      <div
+                        className="absolute left-1/2 top-1/2 flex w-[min(92%,1100px)] -translate-x-1/2 -translate-y-1/2 flex-col items-center text-center"
+                        style={{ transform: "translate(-50%, -50%) translateY(clamp(-140px, -11vmin, -90px))" }}
+                      >
+                        <img
+                          src={quantLogoPng.src}
+                          alt=""
+                          style={{
+                            width: "clamp(140px, 20vmin, 340px)",
+                            height: "auto",
+                            objectFit: "contain",
+                            display: "block",
+                            filter: "drop-shadow(0 20px 70px rgba(0,0,0,0.4))",
+                          }}
+                        />
+
+                        <div
+                          className="mt-[clamp(14px,1.6vw,24px)] font-semibold tracking-tight text-slate-100"
+                          style={{ fontSize: "clamp(1.35rem, 2.1vw, 2.35rem)", lineHeight: 1.1 }}
+                        >
+                          Команда &quot;КодСи&quot;
+                        </div>
+                        <div
+                          className="mt-[clamp(8px,1vw,14px)] font-medium text-slate-200/90"
+                          style={{ fontSize: "clamp(1.1rem, 1.55vw, 1.85rem)", lineHeight: 1.2 }}
+                        >
+                          Направление &quot;Изобретение&quot;
+                        </div>
+                        <div
+                          className="mt-[clamp(10px,1.15vw,18px)] text-slate-200/75"
+                          style={{ fontSize: "clamp(0.95rem, 1.2vw, 1.35rem)", lineHeight: 1.35 }}
+                        >
+                          Разработано и создано в &quot;ОЦТТУ РО Кванториум&quot;
+                        </div>
+                      </div>
+
+                      <div className="absolute inset-x-0 bottom-0 flex w-full items-end">
+                        <div className="flex w-full items-start justify-between gap-[clamp(14px,2.2vw,52px)]">
+                          <div className="flex flex-col items-center">
+                            <img
+                              src={test1Png.src}
+                              alt=""
+                              style={{
+                                width: "clamp(110px, 15vmin, 220px)",
+                                height: "clamp(110px, 15vmin, 220px)",
+                                objectFit: "cover",
+                                borderRadius: "clamp(18px, 1.8vw, 28px)",
+                                boxShadow: "0 18px 65px rgba(0,0,0,0.45)",
+                                border: "1px solid rgba(255,255,255,0.10)",
+                              }}
+                            />
+                            <div
+                              className="mt-[clamp(10px,1.1vw,18px)] font-semibold text-slate-100/90"
+                              style={{ fontSize: "clamp(0.95rem, 1.15vw, 1.35rem)", lineHeight: 1.15 }}
+                            >
+                              Ивановна София
+                            </div>
+                          </div>
+
+                          <div className="flex flex-col items-center">
+                            <img
+                              src={test2Png.src}
+                              alt=""
+                              style={{
+                                width: "clamp(110px, 15vmin, 220px)",
+                                height: "clamp(110px, 15vmin, 220px)",
+                                objectFit: "cover",
+                                borderRadius: "clamp(18px, 1.8vw, 28px)",
+                                boxShadow: "0 18px 65px rgba(0,0,0,0.45)",
+                                border: "1px solid rgba(255,255,255,0.10)",
+                              }}
+                            />
+                            <div
+                              className="mt-[clamp(10px,1.1vw,18px)] font-semibold text-slate-100/90"
+                              style={{ fontSize: "clamp(0.95rem, 1.15vw, 1.35rem)", lineHeight: 1.15 }}
+                            >
+                              Мельников Николай
+                            </div>
+                          </div>
                         </div>
                       </div>
                     </article>
