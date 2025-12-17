@@ -14,6 +14,84 @@ const MONITOR_WARNING_STORAGE_KEY = "presentation_monitor_warning_dismissed_v1";
 const TARGET_ASPECT_RATIO = 16 / 9;
 const INTRO_GAP_PX = 4;
 
+type TeamSlideSizing = {
+  centerShiftYPx: number;
+  quantLogoWidthPx: number;
+  line1FontSizePx: number;
+  line2FontSizePx: number;
+  line3FontSizePx: number;
+  line1MarginTopPx: number;
+  line2MarginTopPx: number;
+  line3MarginTopPx: number;
+  photosBottomOffsetPx: number;
+  photosSidePaddingPx: number;
+  photosGapPx: number;
+  memberPhotoSizePx: number;
+  memberNameFontSizePx: number;
+  memberNameMarginTopPx: number;
+  memberPhotoRadiusPx: number;
+};
+
+const computeTeamSlideSizing = (screenWidth: number): TeamSlideSizing => {
+  if (screenWidth >= 2560) {
+    return {
+      centerShiftYPx: 160,
+      quantLogoWidthPx: 380,
+      line1FontSizePx: 56,
+      line2FontSizePx: 44,
+      line3FontSizePx: 32,
+      line1MarginTopPx: 22,
+      line2MarginTopPx: 14,
+      line3MarginTopPx: 18,
+      photosBottomOffsetPx: 60,
+      photosSidePaddingPx: 120,
+      photosGapPx: 72,
+      memberPhotoSizePx: 260,
+      memberNameFontSizePx: 30,
+      memberNameMarginTopPx: 18,
+      memberPhotoRadiusPx: 30,
+    };
+  }
+
+  if (screenWidth >= 1920) {
+    return {
+      centerShiftYPx: 130,
+      quantLogoWidthPx: 300,
+      line1FontSizePx: 46,
+      line2FontSizePx: 36,
+      line3FontSizePx: 26,
+      line1MarginTopPx: 18,
+      line2MarginTopPx: 12,
+      line3MarginTopPx: 14,
+      photosBottomOffsetPx: 48,
+      photosSidePaddingPx: 92,
+      photosGapPx: 58,
+      memberPhotoSizePx: 215,
+      memberNameFontSizePx: 24,
+      memberNameMarginTopPx: 14,
+      memberPhotoRadiusPx: 28,
+    };
+  }
+
+  return {
+    centerShiftYPx: 90,
+    quantLogoWidthPx: 150,
+    line1FontSizePx: 28,
+    line2FontSizePx: 21,
+    line3FontSizePx: 16,
+    line1MarginTopPx: 14,
+    line2MarginTopPx: 8,
+    line3MarginTopPx: 10,
+    photosBottomOffsetPx: 30,
+    photosSidePaddingPx: 54,
+    photosGapPx: 28,
+    memberPhotoSizePx: 110,
+    memberNameFontSizePx: 16,
+    memberNameMarginTopPx: 10,
+    memberPhotoRadiusPx: 22,
+  };
+};
+
 export default function PresentationPage() {
   const [isStarted, setIsStarted] = useState(false);
   const [taglineText, setTaglineText] = useState("");
@@ -27,6 +105,7 @@ export default function PresentationPage() {
   const [monitorWarningDismissed, setMonitorWarningDismissed] = useState(false);
   const [monitorUnsupported, setMonitorUnsupported] = useState(false);
   const [monitorInfo, setMonitorInfo] = useState<{ width: number; height: number; ratio: number } | null>(null);
+  const [teamSlideSizing, setTeamSlideSizing] = useState<TeamSlideSizing>(() => computeTeamSlideSizing(1280));
 
   const slideFrameRef = useRef<HTMLDivElement | null>(null);
   const logoMeasureRef = useRef<HTMLSpanElement | null>(null);
@@ -180,6 +259,7 @@ export default function PresentationPage() {
 
       setMonitorInfo({ width: screenWidth, height: screenHeight, ratio });
       setLogoSizePx(computeLogoSize(screenWidth));
+      setTeamSlideSizing(computeTeamSlideSizing(screenWidth));
       setMonitorUnsupported(!isSupported(screenWidth, screenHeight));
     };
 
@@ -196,6 +276,24 @@ export default function PresentationPage() {
       // ignore
     }
   }, []);
+
+  const {
+    centerShiftYPx,
+    quantLogoWidthPx,
+    line1FontSizePx,
+    line2FontSizePx,
+    line3FontSizePx,
+    line1MarginTopPx,
+    line2MarginTopPx,
+    line3MarginTopPx,
+    photosBottomOffsetPx,
+    photosSidePaddingPx,
+    photosGapPx,
+    memberPhotoSizePx,
+    memberNameFontSizePx,
+    memberNameMarginTopPx,
+    memberPhotoRadiusPx,
+  } = teamSlideSizing;
 
   useEffect(() => {
     setBrandPinned(slideIndex > 1);
@@ -547,13 +645,13 @@ export default function PresentationPage() {
                     >
                       <div
                         className="absolute left-1/2 top-1/2 flex w-[min(92%,1100px)] -translate-x-1/2 -translate-y-1/2 flex-col items-center text-center"
-                        style={{ transform: "translate(-50%, -50%) translateY(clamp(-140px, -11vmin, -90px))" }}
+                        style={{ transform: `translate(-50%, -50%) translateY(-${centerShiftYPx}px)` }}
                       >
                         <img
                           src={quantLogoPng.src}
                           alt=""
                           style={{
-                            width: "clamp(140px, 20vmin, 340px)",
+                            width: `${quantLogoWidthPx}px`,
                             height: "auto",
                             objectFit: "contain",
                             display: "block",
@@ -562,20 +660,20 @@ export default function PresentationPage() {
                         />
 
                         <div
-                          className="mt-[clamp(14px,1.6vw,24px)] font-semibold tracking-tight text-slate-100"
-                          style={{ fontSize: "clamp(1.35rem, 2.1vw, 2.35rem)", lineHeight: 1.1 }}
+                          className="font-semibold tracking-tight text-slate-100"
+                          style={{ marginTop: `${line1MarginTopPx}px`, fontSize: `${line1FontSizePx}px`, lineHeight: 1.1 }}
                         >
                           Команда &quot;КодСи&quot;
                         </div>
                         <div
-                          className="mt-[clamp(8px,1vw,14px)] font-medium text-slate-200/90"
-                          style={{ fontSize: "clamp(1.1rem, 1.55vw, 1.85rem)", lineHeight: 1.2 }}
+                          className="font-medium text-slate-200/90"
+                          style={{ marginTop: `${line2MarginTopPx}px`, fontSize: `${line2FontSizePx}px`, lineHeight: 1.2 }}
                         >
                           Направление &quot;Изобретение&quot;
                         </div>
                         <div
-                          className="mt-[clamp(10px,1.15vw,18px)] text-slate-200/75"
-                          style={{ fontSize: "clamp(0.95rem, 1.2vw, 1.35rem)", lineHeight: 1.35 }}
+                          className="text-slate-200/75"
+                          style={{ marginTop: `${line3MarginTopPx}px`, fontSize: `${line3FontSizePx}px`, lineHeight: 1.35 }}
                         >
                           Разработано и создано в &quot;ОЦТТУ РО Кванториум&quot;
                         </div>
@@ -586,28 +684,32 @@ export default function PresentationPage() {
                         style={{
                           left: 0,
                           right: 0,
-                          bottom: "clamp(18px, 2.4vw, 44px)",
-                          paddingLeft: "clamp(26px, 4.2vw, 92px)",
-                          paddingRight: "clamp(26px, 4.2vw, 92px)",
+                          bottom: `${photosBottomOffsetPx}px`,
+                          paddingLeft: `${photosSidePaddingPx}px`,
+                          paddingRight: `${photosSidePaddingPx}px`,
                         }}
                       >
-                        <div className="flex w-full items-start justify-between gap-[clamp(14px,2.2vw,52px)]">
+                        <div className="flex w-full items-start justify-between" style={{ gap: `${photosGapPx}px` }}>
                           <div className="flex flex-col items-center">
                             <img
                               src={test1Png.src}
                               alt=""
                               style={{
-                                width: "clamp(110px, 15vmin, 220px)",
-                                height: "clamp(110px, 15vmin, 220px)",
+                                width: `${memberPhotoSizePx}px`,
+                                height: `${memberPhotoSizePx}px`,
                                 objectFit: "cover",
-                                borderRadius: "clamp(18px, 1.8vw, 28px)",
+                                borderRadius: `${memberPhotoRadiusPx}px`,
                                 boxShadow: "0 18px 65px rgba(0,0,0,0.45)",
                                 border: "1px solid rgba(255,255,255,0.10)",
                               }}
                             />
                             <div
-                              className="mt-[clamp(10px,1.1vw,18px)] font-semibold text-slate-100/90"
-                              style={{ fontSize: "clamp(0.95rem, 1.15vw, 1.35rem)", lineHeight: 1.15 }}
+                              className="font-semibold text-slate-100/90"
+                              style={{
+                                marginTop: `${memberNameMarginTopPx}px`,
+                                fontSize: `${memberNameFontSizePx}px`,
+                                lineHeight: 1.15,
+                              }}
                             >
                               Ивановна София
                             </div>
@@ -618,17 +720,21 @@ export default function PresentationPage() {
                               src={test2Png.src}
                               alt=""
                               style={{
-                                width: "clamp(110px, 15vmin, 220px)",
-                                height: "clamp(110px, 15vmin, 220px)",
+                                width: `${memberPhotoSizePx}px`,
+                                height: `${memberPhotoSizePx}px`,
                                 objectFit: "cover",
-                                borderRadius: "clamp(18px, 1.8vw, 28px)",
+                                borderRadius: `${memberPhotoRadiusPx}px`,
                                 boxShadow: "0 18px 65px rgba(0,0,0,0.45)",
                                 border: "1px solid rgba(255,255,255,0.10)",
                               }}
                             />
                             <div
-                              className="mt-[clamp(10px,1.1vw,18px)] font-semibold text-slate-100/90"
-                              style={{ fontSize: "clamp(0.95rem, 1.15vw, 1.35rem)", lineHeight: 1.15 }}
+                              className="font-semibold text-slate-100/90"
+                              style={{
+                                marginTop: `${memberNameMarginTopPx}px`,
+                                fontSize: `${memberNameFontSizePx}px`,
+                                lineHeight: 1.15,
+                              }}
                             >
                               Мельников Николай
                             </div>
