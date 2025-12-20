@@ -19,9 +19,11 @@ type TeamSlideSizing = {
   quantLogoWidthPx: number;
   line1FontSizePx: number;
   line2FontSizePx: number;
+  lineProjectFontSizePx: number;
   line3FontSizePx: number;
   line1MarginTopPx: number;
   line2MarginTopPx: number;
+  lineProjectMarginTopPx: number;
   line3MarginTopPx: number;
   photosBottomOffsetPx: number;
   photosSidePaddingPx: number;
@@ -39,9 +41,11 @@ const computeTeamSlideSizing = (screenWidth: number): TeamSlideSizing => {
       quantLogoWidthPx: 380,
       line1FontSizePx: 56,
       line2FontSizePx: 44,
+      lineProjectFontSizePx: 36,
       line3FontSizePx: 32,
       line1MarginTopPx: 22,
       line2MarginTopPx: 14,
+      lineProjectMarginTopPx: 12,
       line3MarginTopPx: 18,
       photosBottomOffsetPx: 80,
       photosSidePaddingPx: 160,
@@ -59,9 +63,11 @@ const computeTeamSlideSizing = (screenWidth: number): TeamSlideSizing => {
       quantLogoWidthPx: 300,
       line1FontSizePx: 46,
       line2FontSizePx: 36,
+      lineProjectFontSizePx: 28,
       line3FontSizePx: 26,
       line1MarginTopPx: 18,
       line2MarginTopPx: 12,
+      lineProjectMarginTopPx: 10,
       line3MarginTopPx: 14,
       photosBottomOffsetPx: 48,
       photosSidePaddingPx: 92,
@@ -78,9 +84,11 @@ const computeTeamSlideSizing = (screenWidth: number): TeamSlideSizing => {
     quantLogoWidthPx: 150,
     line1FontSizePx: 28,
     line2FontSizePx: 21,
+    lineProjectFontSizePx: 18,
     line3FontSizePx: 16,
     line1MarginTopPx: 14,
     line2MarginTopPx: 8,
+    lineProjectMarginTopPx: 8,
     line3MarginTopPx: 10,
     photosBottomOffsetPx: 30,
     photosSidePaddingPx: 54,
@@ -282,9 +290,11 @@ export default function PresentationPage() {
     quantLogoWidthPx,
     line1FontSizePx,
     line2FontSizePx,
+    lineProjectFontSizePx,
     line3FontSizePx,
     line1MarginTopPx,
     line2MarginTopPx,
+    lineProjectMarginTopPx,
     line3MarginTopPx,
     photosBottomOffsetPx,
     photosSidePaddingPx,
@@ -673,10 +683,25 @@ export default function PresentationPage() {
                         </div>
                         <div
                           className="text-slate-200/75"
-                          style={{ marginTop: `${line3MarginTopPx}px`, fontSize: `${line3FontSizePx}px`, lineHeight: 1.35 }}
+                          style={{
+                            marginTop: `${lineProjectMarginTopPx}px`,
+                            fontSize: `${lineProjectFontSizePx}px`,
+                            lineHeight: 1.3,
+                          }}
                         >
-                          Разработано и создано в &quot;ОЦТТУ РО Кванториум&quot;
+                          Проект: &quot;СИТИ ферма с автоматическим контролем ИИ&quot;
                         </div>
+                      </div>
+
+                      <div
+                        className="absolute inset-x-0 text-center text-slate-200/75"
+                        style={{
+                          bottom: `${memberNameMarginTopPx}px`,
+                          fontSize: `${line3FontSizePx}px`,
+                          lineHeight: 1.3,
+                        }}
+                      >
+                        Разработано и создано в &quot;ОЦТТУ РО Кванториум&quot;
                       </div>
 
                       <div
@@ -711,7 +736,7 @@ export default function PresentationPage() {
                                 lineHeight: 1.15,
                               }}
                             >
-                              Ивановна София
+                              Ващенко София
                             </div>
                           </div>
 
