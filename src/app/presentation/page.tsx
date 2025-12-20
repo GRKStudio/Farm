@@ -770,6 +770,68 @@ export default function PresentationPage() {
                   );
                 }
 
+                if (index === 2) {
+                  return (
+                    <article
+                      key="goals-problems-slide"
+                      className="relative flex h-full w-full shrink-0 flex-col px-[clamp(1.25rem,3.2vw,4.5rem)] py-[clamp(1.25rem,2.6vw,3.5rem)]"
+                    >
+                      <div className="mx-auto flex w-full max-w-[min(1500px,92%)] flex-1 flex-col">
+                        <h2
+                          className="font-semibold tracking-tight text-slate-100"
+                          style={{ fontSize: "clamp(2rem, 3vw, 3.6rem)", lineHeight: 1.05 }}
+                        >
+                          Цель и проблемы проекта
+                        </h2>
+
+                        <div className="mt-[clamp(1.5rem,3vw,3.5rem)] grid flex-1 grid-cols-2 gap-[clamp(1.5rem,3vw,4rem)]">
+                          <div className="rounded-[clamp(18px,1.8vw,28px)] border border-white/10 bg-white/5 px-[clamp(1rem,2.2vw,2.5rem)] py-[clamp(1.25rem,2.4vw,2.8rem)]">
+                            <h3
+                              className="font-semibold text-slate-100"
+                              style={{ fontSize: "clamp(1.35rem, 2.2vw, 2.4rem)", lineHeight: 1.1 }}
+                            >
+                              Проблемы
+                            </h3>
+                            <ul
+                              className="mt-[clamp(0.9rem,1.6vw,2rem)] list-disc space-y-[clamp(0.6rem,1vw,1.3rem)] pl-5 text-slate-200/90"
+                              style={{ fontSize: "clamp(1rem, 1.4vw, 1.6rem)", lineHeight: 1.4 }}
+                            >
+                              <li>Ограниченность пространства в черте города</li>
+                              <li>Требование постоянного контроля за экзотическими растениями</li>
+                              <li>Невозможность регулирования освещения/температуры</li>
+                            </ul>
+                          </div>
+
+                          <div className="rounded-[clamp(18px,1.8vw,28px)] border border-white/10 bg-white/5 px-[clamp(1rem,2.2vw,2.5rem)] py-[clamp(1.25rem,2.4vw,2.8rem)]">
+                            <h3
+                              className="font-semibold text-slate-100"
+                              style={{ fontSize: "clamp(1.35rem, 2.2vw, 2.4rem)", lineHeight: 1.1 }}
+                            >
+                              Цели
+                            </h3>
+                            <ul
+                              className="mt-[clamp(0.9rem,1.6vw,2rem)] list-disc space-y-[clamp(0.6rem,1vw,1.3rem)] pl-5 text-slate-200/90"
+                              style={{ fontSize: "clamp(1rem, 1.4vw, 1.6rem)", lineHeight: 1.4 }}
+                            >
+                              <li>Сделать ферму компактной</li>
+                              <li>Максимально переложить на ИИ контроль за растениями</li>
+                              <li>Изолировать растения от внешних условий</li>
+                            </ul>
+                          </div>
+                        </div>
+                      </div>
+
+                      <div
+                        className="absolute inset-x-0 text-center text-slate-200/75"
+                        style={{ bottom: "clamp(18px, 2.2vw, 46px)", fontSize: "clamp(0.9rem, 1.2vw, 1.35rem)" }}
+                      >
+                        Целевой аудиторией являются: Люди с ограничеными возможностями, недостатком времени,
+                        проживающие в суровых климатных условиях.
+                      </div>
+                    </article>
+                  );
+                }
+
                 return (
                   <article
                     key={`${slide.title}-${index}`}
