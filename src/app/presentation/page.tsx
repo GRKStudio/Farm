@@ -988,7 +988,7 @@ export default function PresentationPage() {
               })}
             </div>
 
-            <div className="pointer-events-none absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-[#05070f] via-[#05070f]/40 to-transparent" />
+            <div className="pointer-events-none absolute inset-x-0 bottom-0 h-10 bg-gradient-to-t from-[#05070f]/60 via-[#05070f]/25 to-transparent" />
           </div>
         </section>
 
