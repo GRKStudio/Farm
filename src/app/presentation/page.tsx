@@ -34,6 +34,23 @@ type TeamSlideSizing = {
   memberPhotoRadiusPx: number;
 };
 
+type Slide3Sizing = {
+  titleFontSizePx: number;
+  sectionGapPx: number;
+  gridGapPx: number;
+  cardPaddingX: number;
+  cardPaddingY: number;
+  cardRadiusPx: number;
+  columnTitleFontSizePx: number;
+  listFontSizePx: number;
+  listLineHeight: number;
+  listItemGapPx: number;
+  listMarginTopPx: number;
+  footerFontSizePx: number;
+  footerOffsetPx: number;
+  footerReservePx: number;
+};
+
 const computeTeamSlideSizing = (screenWidth: number): TeamSlideSizing => {
   if (screenWidth >= 2560) {
     return {
@@ -100,6 +117,63 @@ const computeTeamSlideSizing = (screenWidth: number): TeamSlideSizing => {
   };
 };
 
+const computeSlide3Sizing = (screenWidth: number): Slide3Sizing => {
+  if (screenWidth >= 2440) {
+    return {
+      titleFontSizePx: 64,
+      sectionGapPx: 44,
+      gridGapPx: 64,
+      cardPaddingX: 54,
+      cardPaddingY: 44,
+      cardRadiusPx: 30,
+      columnTitleFontSizePx: 36,
+      listFontSizePx: 24,
+      listLineHeight: 1.45,
+      listItemGapPx: 18,
+      listMarginTopPx: 24,
+      footerFontSizePx: 22,
+      footerOffsetPx: 40,
+      footerReservePx: 110,
+    };
+  }
+
+  if (screenWidth >= 1920) {
+    return {
+      titleFontSizePx: 52,
+      sectionGapPx: 32,
+      gridGapPx: 44,
+      cardPaddingX: 36,
+      cardPaddingY: 30,
+      cardRadiusPx: 26,
+      columnTitleFontSizePx: 30,
+      listFontSizePx: 20,
+      listLineHeight: 1.45,
+      listItemGapPx: 14,
+      listMarginTopPx: 18,
+      footerFontSizePx: 18,
+      footerOffsetPx: 30,
+      footerReservePx: 90,
+    };
+  }
+
+  return {
+    titleFontSizePx: 34,
+    sectionGapPx: 20,
+    gridGapPx: 28,
+    cardPaddingX: 22,
+    cardPaddingY: 20,
+    cardRadiusPx: 22,
+    columnTitleFontSizePx: 22,
+    listFontSizePx: 16,
+    listLineHeight: 1.4,
+    listItemGapPx: 10,
+    listMarginTopPx: 12,
+    footerFontSizePx: 14,
+    footerOffsetPx: 20,
+    footerReservePx: 70,
+  };
+};
+
 export default function PresentationPage() {
   const [isStarted, setIsStarted] = useState(false);
   const [taglineText, setTaglineText] = useState("");
@@ -114,6 +188,7 @@ export default function PresentationPage() {
   const [monitorUnsupported, setMonitorUnsupported] = useState(false);
   const [monitorInfo, setMonitorInfo] = useState<{ width: number; height: number; ratio: number } | null>(null);
   const [teamSlideSizing, setTeamSlideSizing] = useState<TeamSlideSizing>(() => computeTeamSlideSizing(1280));
+  const [slide3Sizing, setSlide3Sizing] = useState<Slide3Sizing>(() => computeSlide3Sizing(1280));
 
   const slideFrameRef = useRef<HTMLDivElement | null>(null);
   const logoMeasureRef = useRef<HTMLSpanElement | null>(null);
@@ -268,6 +343,7 @@ export default function PresentationPage() {
       setMonitorInfo({ width: screenWidth, height: screenHeight, ratio });
       setLogoSizePx(computeLogoSize(screenWidth));
       setTeamSlideSizing(computeTeamSlideSizing(screenWidth));
+      setSlide3Sizing(computeSlide3Sizing(screenWidth));
       setMonitorUnsupported(!isSupported(screenWidth, screenHeight));
     };
 
@@ -304,6 +380,23 @@ export default function PresentationPage() {
     memberNameMarginTopPx,
     memberPhotoRadiusPx,
   } = teamSlideSizing;
+
+  const {
+    titleFontSizePx,
+    sectionGapPx,
+    gridGapPx,
+    cardPaddingX,
+    cardPaddingY,
+    cardRadiusPx,
+    columnTitleFontSizePx,
+    listFontSizePx,
+    listLineHeight,
+    listItemGapPx,
+    listMarginTopPx,
+    footerFontSizePx,
+    footerOffsetPx,
+    footerReservePx,
+  } = slide3Sizing;
 
   useEffect(() => {
     setBrandPinned(slideIndex > 1);
@@ -495,10 +588,11 @@ export default function PresentationPage() {
               className="pointer-events-none absolute z-20"
               style={{
                 top: brandPinned ? "clamp(14px, 1.6vw, 28px)" : "50%",
-                left: brandPinned ? "clamp(14px, 1.6vw, 28px)" : "50%",
+                right: brandPinned ? "clamp(14px, 1.6vw, 28px)" : "auto",
+                left: brandPinned ? "auto" : "50%",
                 transform: brandPinned ? "translate(0, 0) scale(0.55)" : "translate(-50%, -50%) scale(1)",
-                transformOrigin: "top left",
-                transition: "top 520ms ease, left 520ms ease, transform 520ms ease, opacity 320ms ease",
+                transformOrigin: "top right",
+                transition: "top 520ms ease, right 520ms ease, left 520ms ease, transform 520ms ease, opacity 320ms ease",
                 opacity: isStarted && slideIndex !== 1 ? 1 : 0,
                 filter: "drop-shadow(0 18px 60px rgba(0, 0, 0, 0.35))",
               }}
@@ -776,25 +870,43 @@ export default function PresentationPage() {
                       key="goals-problems-slide"
                       className="relative flex h-full w-full shrink-0 flex-col px-[clamp(1.25rem,3.2vw,4.5rem)] py-[clamp(1.25rem,2.6vw,3.5rem)]"
                     >
-                      <div className="mx-auto flex w-full max-w-[min(1500px,92%)] flex-1 flex-col">
+                      <div
+                        className="mx-auto flex w-full max-w-[min(1500px,92%)] flex-1 flex-col"
+                        style={{ paddingBottom: `${footerReservePx}px` }}
+                      >
                         <h2
                           className="font-semibold tracking-tight text-slate-100"
-                          style={{ fontSize: "clamp(2rem, 3vw, 3.6rem)", lineHeight: 1.05 }}
+                          style={{ fontSize: `${titleFontSizePx}px`, lineHeight: 1.05 }}
                         >
                           Цель и проблемы проекта
                         </h2>
 
-                        <div className="mt-[clamp(1.5rem,3vw,3.5rem)] grid flex-1 grid-cols-2 gap-[clamp(1.5rem,3vw,4rem)]">
-                          <div className="rounded-[clamp(18px,1.8vw,28px)] border border-white/10 bg-white/5 px-[clamp(1rem,2.2vw,2.5rem)] py-[clamp(1.25rem,2.4vw,2.8rem)]">
+                        <div
+                          className="grid grid-cols-2"
+                          style={{ marginTop: `${sectionGapPx}px`, gap: `${gridGapPx}px` }}
+                        >
+                          <div
+                            className="border border-white/10 bg-white/5"
+                            style={{
+                              borderRadius: `${cardRadiusPx}px`,
+                              padding: `${cardPaddingY}px ${cardPaddingX}px`,
+                            }}
+                          >
                             <h3
                               className="font-semibold text-slate-100"
-                              style={{ fontSize: "clamp(1.35rem, 2.2vw, 2.4rem)", lineHeight: 1.1 }}
+                              style={{ fontSize: `${columnTitleFontSizePx}px`, lineHeight: 1.1 }}
                             >
                               Проблемы
                             </h3>
                             <ul
-                              className="mt-[clamp(0.9rem,1.6vw,2rem)] list-disc space-y-[clamp(0.6rem,1vw,1.3rem)] pl-5 text-slate-200/90"
-                              style={{ fontSize: "clamp(1rem, 1.4vw, 1.6rem)", lineHeight: 1.4 }}
+                              className="list-disc pl-5 text-slate-200/90"
+                              style={{
+                                marginTop: `${listMarginTopPx}px`,
+                                fontSize: `${listFontSizePx}px`,
+                                lineHeight: listLineHeight,
+                                display: "grid",
+                                rowGap: `${listItemGapPx}px`,
+                              }}
                             >
                               <li>Ограниченность пространства в черте города</li>
                               <li>Требование постоянного контроля за экзотическими растениями</li>
@@ -802,16 +914,28 @@ export default function PresentationPage() {
                             </ul>
                           </div>
 
-                          <div className="rounded-[clamp(18px,1.8vw,28px)] border border-white/10 bg-white/5 px-[clamp(1rem,2.2vw,2.5rem)] py-[clamp(1.25rem,2.4vw,2.8rem)]">
+                          <div
+                            className="border border-white/10 bg-white/5"
+                            style={{
+                              borderRadius: `${cardRadiusPx}px`,
+                              padding: `${cardPaddingY}px ${cardPaddingX}px`,
+                            }}
+                          >
                             <h3
                               className="font-semibold text-slate-100"
-                              style={{ fontSize: "clamp(1.35rem, 2.2vw, 2.4rem)", lineHeight: 1.1 }}
+                              style={{ fontSize: `${columnTitleFontSizePx}px`, lineHeight: 1.1 }}
                             >
                               Цели
                             </h3>
                             <ul
-                              className="mt-[clamp(0.9rem,1.6vw,2rem)] list-disc space-y-[clamp(0.6rem,1vw,1.3rem)] pl-5 text-slate-200/90"
-                              style={{ fontSize: "clamp(1rem, 1.4vw, 1.6rem)", lineHeight: 1.4 }}
+                              className="list-disc pl-5 text-slate-200/90"
+                              style={{
+                                marginTop: `${listMarginTopPx}px`,
+                                fontSize: `${listFontSizePx}px`,
+                                lineHeight: listLineHeight,
+                                display: "grid",
+                                rowGap: `${listItemGapPx}px`,
+                              }}
                             >
                               <li>Сделать ферму компактной</li>
                               <li>Максимально переложить на ИИ контроль за растениями</li>
@@ -823,7 +947,7 @@ export default function PresentationPage() {
 
                       <div
                         className="absolute inset-x-0 text-center text-slate-200/75"
-                        style={{ bottom: "clamp(18px, 2.2vw, 46px)", fontSize: "clamp(0.9rem, 1.2vw, 1.35rem)" }}
+                        style={{ bottom: `${footerOffsetPx}px`, fontSize: `${footerFontSizePx}px`, lineHeight: 1.35 }}
                       >
                         Целевой аудиторией являются: Люди с ограничеными возможностями, недостатком времени,
                         проживающие в суровых климатных условиях.
