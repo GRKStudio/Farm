@@ -995,10 +995,7 @@ export default function PresentationPage() {
                       key="goals-problems-slide"
                       className="relative flex h-full w-full shrink-0 flex-col px-[clamp(1.25rem,3.2vw,4.5rem)] py-[clamp(1.25rem,2.6vw,3.5rem)]"
                     >
-                      <div
-                        className="mx-auto flex w-full max-w-[min(1500px,92%)] flex-1 flex-col"
-                        style={{ paddingBottom: `${footerReservePx}px` }}
-                      >
+                      <div className="flex w-full flex-1 flex-col" style={{ paddingBottom: `${footerReservePx}px` }}>
                         <h2
                           className="font-semibold tracking-tight text-slate-100"
                           style={{ fontSize: `${titleFontSizePx}px`, lineHeight: 1.05 }}
