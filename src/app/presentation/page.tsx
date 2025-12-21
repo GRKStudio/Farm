@@ -1003,15 +1003,12 @@ export default function PresentationPage() {
                           Цель и проблемы проекта
                         </h2>
 
-                        <div
-                          className="grid grid-cols-2"
-                          style={{ marginTop: `${sectionGapPx}px`, gap: `${gridGapPx}px` }}
-                        >
+                        <div className="relative flex-1" style={{ marginTop: `${sectionGapPx}px` }}>
                           <MagicBentoSpotlight gridRef={slide3BentoRef} cardSelector=".magic-bento-card" />
                           <div
                             ref={slide3BentoRef}
                             className="bento-section grid grid-cols-2"
-                            style={{ gap: `${gridGapPx}px` }}
+                            style={{ gap: `${gridGapPx}px`, width: "100%" }}
                           >
                             <MagicBentoCard
                               as="article"
