@@ -2,8 +2,10 @@
 "use client";
 
 import Link from "next/link";
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
 
+import { Canvas } from "@react-three/fiber";
+import { Bounds, Clone, OrbitControls, useGLTF } from "@react-three/drei";
 import { MagicBentoCard, MagicBentoSpotlight } from "@/components/MagicBento";
 import codcLogoPng from "./photo_2025-12-12_17-04-36.png";
 import quantLogoPng from "./quantLogo.png";
@@ -71,6 +73,36 @@ type Slide5Sizing = {
   cardTitleFontSizePx: number;
   cardTextFontSizePx: number;
   cardTextLineHeight: number;
+};
+
+type Slide6Sizing = {
+  titleFontSizePx: number;
+  columnGapPx: number;
+  cardGapPx: number;
+  cardPaddingX: number;
+  cardPaddingY: number;
+  cardRadiusPx: number;
+  sectionTitleFontSizePx: number;
+  bodyFontSizePx: number;
+  bodyLineHeight: number;
+  listMarginTopPx: number;
+  listGapPx: number;
+  modelCardHeightPx: number;
+  modelLabelFontSizePx: number;
+  modelScale: number;
+};
+
+type SlideInfoSizing = {
+  titleFontSizePx: number;
+  sectionGapPx: number;
+  gridGapPx: number;
+  cardPaddingX: number;
+  cardPaddingY: number;
+  cardRadiusPx: number;
+  sectionTitleFontSizePx: number;
+  bodyFontSizePx: number;
+  bodyLineHeight: number;
+  itemGapPx: number;
 };
 
 const computeTeamSlideSizing = (screenWidth: number): TeamSlideSizing => {
@@ -271,6 +303,172 @@ const computeSlide5Sizing = (screenWidth: number): Slide5Sizing => {
   };
 };
 
+const computeSlide6Sizing = (screenWidth: number): Slide6Sizing => {
+  if (screenWidth >= 2440) {
+    return {
+      titleFontSizePx: 64,
+      columnGapPx: 48,
+      cardGapPx: 26,
+      cardPaddingX: 36,
+      cardPaddingY: 30,
+      cardRadiusPx: 28,
+      sectionTitleFontSizePx: 30,
+      bodyFontSizePx: 22,
+      bodyLineHeight: 1.4,
+      listMarginTopPx: 18,
+      listGapPx: 12,
+      modelCardHeightPx: 360,
+      modelLabelFontSizePx: 22,
+      modelScale: 1.1,
+    };
+  }
+
+  if (screenWidth >= 1920) {
+    return {
+      titleFontSizePx: 52,
+      columnGapPx: 36,
+      cardGapPx: 20,
+      cardPaddingX: 28,
+      cardPaddingY: 22,
+      cardRadiusPx: 24,
+      sectionTitleFontSizePx: 24,
+      bodyFontSizePx: 18,
+      bodyLineHeight: 1.4,
+      listMarginTopPx: 12,
+      listGapPx: 10,
+      modelCardHeightPx: 280,
+      modelLabelFontSizePx: 18,
+      modelScale: 0.95,
+    };
+  }
+
+  return {
+    titleFontSizePx: 34,
+    columnGapPx: 22,
+    cardGapPx: 16,
+    cardPaddingX: 20,
+    cardPaddingY: 18,
+    cardRadiusPx: 20,
+    sectionTitleFontSizePx: 20,
+    bodyFontSizePx: 15,
+    bodyLineHeight: 1.35,
+    listMarginTopPx: 10,
+    listGapPx: 8,
+    modelCardHeightPx: 210,
+    modelLabelFontSizePx: 14,
+    modelScale: 0.75,
+  };
+};
+
+const computeSlideInfoSizing = (screenWidth: number): SlideInfoSizing => {
+  if (screenWidth >= 2440) {
+    return {
+      titleFontSizePx: 64,
+      sectionGapPx: 38,
+      gridGapPx: 32,
+      cardPaddingX: 36,
+      cardPaddingY: 30,
+      cardRadiusPx: 28,
+      sectionTitleFontSizePx: 30,
+      bodyFontSizePx: 22,
+      bodyLineHeight: 1.4,
+      itemGapPx: 16,
+    };
+  }
+
+  if (screenWidth >= 1920) {
+    return {
+      titleFontSizePx: 52,
+      sectionGapPx: 28,
+      gridGapPx: 24,
+      cardPaddingX: 28,
+      cardPaddingY: 22,
+      cardRadiusPx: 24,
+      sectionTitleFontSizePx: 24,
+      bodyFontSizePx: 18,
+      bodyLineHeight: 1.4,
+      itemGapPx: 12,
+    };
+  }
+
+  return {
+    titleFontSizePx: 34,
+    sectionGapPx: 18,
+    gridGapPx: 18,
+    cardPaddingX: 20,
+    cardPaddingY: 16,
+    cardRadiusPx: 20,
+    sectionTitleFontSizePx: 20,
+    bodyFontSizePx: 15,
+    bodyLineHeight: 1.35,
+    itemGapPx: 10,
+  };
+};
+
+const FARM_MODEL_URL = "/presentation/farm.glb";
+
+const FarmModel = ({
+  scale,
+  rotation,
+}: {
+  scale: number;
+  rotation?: [number, number, number];
+}) => {
+  const { scene } = useGLTF(FARM_MODEL_URL);
+  return <Clone object={scene} scale={scale} rotation={rotation} />;
+};
+
+const ModelCard = ({
+  label,
+  heightPx,
+  labelFontSizePx,
+  radiusPx,
+  scale,
+  rotation,
+}: {
+  label: string;
+  heightPx: number;
+  labelFontSizePx: number;
+  radiusPx: number;
+  scale: number;
+  rotation?: [number, number, number];
+}) => (
+  <div
+    className="flex flex-col border border-white/10 bg-white/5"
+    style={{
+      borderRadius: `${radiusPx}px`,
+      height: `${heightPx}px`,
+      overflow: "hidden",
+    }}
+  >
+    <div
+      className="px-5 py-3 text-slate-100/90"
+      style={{ fontSize: `${labelFontSizePx}px`, fontWeight: 600 }}
+    >
+      {label}
+    </div>
+    <div className="relative flex-1">
+      <Canvas
+        dpr={[1, 2]}
+        frameloop="always"
+        camera={{ position: [0, 0, 3.2], fov: 45 }}
+        style={{ width: "100%", height: "100%", pointerEvents: "none" }}
+      >
+        <ambientLight intensity={0.7} />
+        <directionalLight position={[3, 4, 5]} intensity={0.9} />
+        <Suspense fallback={null}>
+          <Bounds fit clip observe margin={1.1}>
+            <FarmModel scale={scale} rotation={rotation} />
+          </Bounds>
+        </Suspense>
+        <OrbitControls enablePan={false} enableZoom={false} autoRotate autoRotateSpeed={0.6} />
+      </Canvas>
+    </div>
+  </div>
+);
+
+useGLTF.preload(FARM_MODEL_URL);
+
 export default function PresentationPage() {
   const [isStarted, setIsStarted] = useState(false);
   const [taglineText, setTaglineText] = useState("");
@@ -288,6 +486,8 @@ export default function PresentationPage() {
   const [slide3Sizing, setSlide3Sizing] = useState<Slide3Sizing>(() => computeSlide3Sizing(1280));
   const [slide4Sizing, setSlide4Sizing] = useState<Slide4Sizing>(() => computeSlide4Sizing(1280));
   const [slide5Sizing, setSlide5Sizing] = useState<Slide5Sizing>(() => computeSlide5Sizing(1280));
+  const [slide6Sizing, setSlide6Sizing] = useState<Slide6Sizing>(() => computeSlide6Sizing(1280));
+  const [slideInfoSizing, setSlideInfoSizing] = useState<SlideInfoSizing>(() => computeSlideInfoSizing(1280));
 
   const slideFrameRef = useRef<HTMLDivElement | null>(null);
   const logoMeasureRef = useRef<HTMLSpanElement | null>(null);
@@ -448,6 +648,8 @@ export default function PresentationPage() {
       setSlide3Sizing(computeSlide3Sizing(screenWidth));
       setSlide4Sizing(computeSlide4Sizing(screenWidth));
       setSlide5Sizing(computeSlide5Sizing(screenWidth));
+      setSlide6Sizing(computeSlide6Sizing(screenWidth));
+      setSlideInfoSizing(computeSlideInfoSizing(screenWidth));
       setMonitorUnsupported(!isSupported(screenWidth, screenHeight));
     };
 
@@ -522,6 +724,36 @@ export default function PresentationPage() {
     cardTextFontSizePx: slide5CardTextFontSizePx,
     cardTextLineHeight: slide5CardTextLineHeight,
   } = slide5Sizing;
+
+  const {
+    titleFontSizePx: slide6TitleFontSizePx,
+    columnGapPx: slide6ColumnGapPx,
+    cardGapPx: slide6CardGapPx,
+    cardPaddingX: slide6CardPaddingX,
+    cardPaddingY: slide6CardPaddingY,
+    cardRadiusPx: slide6CardRadiusPx,
+    sectionTitleFontSizePx: slide6SectionTitleFontSizePx,
+    bodyFontSizePx: slide6BodyFontSizePx,
+    bodyLineHeight: slide6BodyLineHeight,
+    listMarginTopPx: slide6ListMarginTopPx,
+    listGapPx: slide6ListGapPx,
+    modelCardHeightPx,
+    modelLabelFontSizePx,
+    modelScale,
+  } = slide6Sizing;
+
+  const {
+    titleFontSizePx: slideInfoTitleFontSizePx,
+    sectionGapPx: slideInfoSectionGapPx,
+    gridGapPx: slideInfoGridGapPx,
+    cardPaddingX: slideInfoCardPaddingX,
+    cardPaddingY: slideInfoCardPaddingY,
+    cardRadiusPx: slideInfoCardRadiusPx,
+    sectionTitleFontSizePx: slideInfoSectionTitleFontSizePx,
+    bodyFontSizePx: slideInfoBodyFontSizePx,
+    bodyLineHeight: slideInfoBodyLineHeight,
+    itemGapPx: slideInfoItemGapPx,
+  } = slideInfoSizing;
 
   useEffect(() => {
     setBrandPinned(slideIndex > 1);
@@ -1261,6 +1493,267 @@ export default function PresentationPage() {
                                 </p>
                               </MagicBentoCard>
                             ))}
+                          </div>
+                        </div>
+                      </div>
+                    </article>
+                  );
+                }
+
+                if (index === 5) {
+                  return (
+                    <article
+                      key="system-slide"
+                      className="relative flex h-full w-full shrink-0 flex-col px-[clamp(1.25rem,3.2vw,4.5rem)] py-[clamp(1.25rem,2.6vw,3.5rem)]"
+                    >
+                      <div className="mx-auto flex w-full max-w-[min(1600px,96%)] flex-1 flex-col">
+                        <h2
+                          className="font-semibold tracking-tight text-slate-100"
+                          style={{ fontSize: `${slide6TitleFontSizePx}px`, lineHeight: 1.05 }}
+                        >
+                          Состав системы
+                        </h2>
+
+                        <div
+                          className="mt-[clamp(1.5rem,3vw,3.5rem)] grid flex-1 grid-cols-2"
+                          style={{ gap: `${slide6ColumnGapPx}px` }}
+                        >
+                          <div className="flex flex-col" style={{ gap: `${slide6CardGapPx}px` }}>
+                            <div
+                              className="border border-white/10 bg-white/5"
+                              style={{
+                                borderRadius: `${slide6CardRadiusPx}px`,
+                                padding: `${slide6CardPaddingY}px ${slide6CardPaddingX}px`,
+                              }}
+                            >
+                              <h3
+                                className="font-semibold text-slate-100"
+                                style={{ fontSize: `${slide6SectionTitleFontSizePx}px`, lineHeight: 1.15 }}
+                              >
+                                БСР — блок содержания растений
+                              </h3>
+                              <p
+                                className="mt-[clamp(0.6rem,1.1vw,1.2rem)] text-slate-200/90"
+                                style={{ fontSize: `${slide6BodyFontSizePx}px`, lineHeight: slide6BodyLineHeight }}
+                              >
+                                Верхний блок, содержит 3 ячейки для экзотических растений.
+                              </p>
+                              <ul
+                                className="list-disc pl-5 text-slate-200/85"
+                                style={{
+                                  marginTop: `${slide6ListMarginTopPx}px`,
+                                  fontSize: `${slide6BodyFontSizePx}px`,
+                                  lineHeight: slide6BodyLineHeight,
+                                  display: "grid",
+                                  rowGap: `${slide6ListGapPx}px`,
+                                }}
+                              >
+                                <li>Датчики: влажности воздуха, влажности почвы, температуры воздуха, освещенности.</li>
+                                <li>Камера для передачи изображения ИИ.</li>
+                              </ul>
+                            </div>
+
+                            <div
+                              className="border border-white/10 bg-white/5"
+                              style={{
+                                borderRadius: `${slide6CardRadiusPx}px`,
+                                padding: `${slide6CardPaddingY}px ${slide6CardPaddingX}px`,
+                              }}
+                            >
+                              <h3
+                                className="font-semibold text-slate-100"
+                                style={{ fontSize: `${slide6SectionTitleFontSizePx}px`, lineHeight: 1.15 }}
+                              >
+                                БУИ — блок управления искусственного интеллекта
+                              </h3>
+                              <p
+                                className="mt-[clamp(0.6rem,1.1vw,1.2rem)] text-slate-200/90"
+                                style={{ fontSize: `${slide6BodyFontSizePx}px`, lineHeight: slide6BodyLineHeight }}
+                              >
+                                Нижний блок, расположен под БСР. Собирает данные с датчиков, группирует их и передает по
+                                Wi-Fi на сайт.
+                              </p>
+                              <ul
+                                className="list-disc pl-5 text-slate-200/85"
+                                style={{
+                                  marginTop: `${slide6ListMarginTopPx}px`,
+                                  fontSize: `${slide6BodyFontSizePx}px`,
+                                  lineHeight: slide6BodyLineHeight,
+                                  display: "grid",
+                                  rowGap: `${slide6ListGapPx}px`,
+                                }}
+                              >
+                                <li>Управляет поливом, освещением и климатом БСР.</li>
+                              </ul>
+                            </div>
+                          </div>
+
+                          <div className="flex flex-col" style={{ gap: `${slide6CardGapPx}px` }}>
+                            <ModelCard
+                              label="Визуализация БСР"
+                              heightPx={modelCardHeightPx}
+                              labelFontSizePx={modelLabelFontSizePx}
+                              radiusPx={slide6CardRadiusPx}
+                              scale={modelScale}
+                              rotation={[0, 0.4, 0]}
+                            />
+                            <ModelCard
+                              label="Визуализация БУИ"
+                              heightPx={modelCardHeightPx}
+                              labelFontSizePx={modelLabelFontSizePx}
+                              radiusPx={slide6CardRadiusPx}
+                              scale={modelScale}
+                              rotation={[0, -0.4, 0]}
+                            />
+                          </div>
+                        </div>
+                      </div>
+                    </article>
+                  );
+                }
+
+                if (index === 6) {
+                  return (
+                    <article
+                      key="technologies-slide"
+                      className="relative flex h-full w-full shrink-0 flex-col px-[clamp(1.25rem,3.2vw,4.5rem)] py-[clamp(1.25rem,2.6vw,3.5rem)]"
+                    >
+                      <div className="mx-auto flex w-full max-w-[min(1600px,96%)] flex-1 flex-col">
+                        <h2
+                          className="font-semibold tracking-tight text-slate-100"
+                          style={{ fontSize: `${slideInfoTitleFontSizePx}px`, lineHeight: 1.05 }}
+                        >
+                          Используемые технологии
+                        </h2>
+
+                        <div
+                          className="mt-[clamp(1.5rem,3vw,3.5rem)] grid flex-1 grid-cols-2"
+                          style={{ gap: `${slideInfoGridGapPx}px` }}
+                        >
+                          <div
+                            className="border border-white/10 bg-white/5"
+                            style={{
+                              borderRadius: `${slideInfoCardRadiusPx}px`,
+                              padding: `${slideInfoCardPaddingY}px ${slideInfoCardPaddingX}px`,
+                            }}
+                          >
+                            <h3
+                              className="font-semibold text-slate-100"
+                              style={{ fontSize: `${slideInfoSectionTitleFontSizePx}px`, lineHeight: 1.15 }}
+                            >
+                              Платформа и передача данных
+                            </h3>
+                            <p
+                              className="mt-[clamp(0.6rem,1.1vw,1.2rem)] text-slate-200/90"
+                              style={{ fontSize: `${slideInfoBodyFontSizePx}px`, lineHeight: slideInfoBodyLineHeight }}
+                            >
+                              БУИ агрегирует информацию с датчиков и камеры и отправляет её по Wi-Fi на сайт. Веб-часть
+                              размещена на Vercel и построена на Next.js.
+                            </p>
+                          </div>
+
+                          <div
+                            className="border border-white/10 bg-white/5"
+                            style={{
+                              borderRadius: `${slideInfoCardRadiusPx}px`,
+                              padding: `${slideInfoCardPaddingY}px ${slideInfoCardPaddingX}px`,
+                            }}
+                          >
+                            <h3
+                              className="font-semibold text-slate-100"
+                              style={{ fontSize: `${slideInfoSectionTitleFontSizePx}px`, lineHeight: 1.15 }}
+                            >
+                              Искусственный интеллект
+                            </h3>
+                            <p
+                              className="mt-[clamp(0.6rem,1.1vw,1.2rem)] text-slate-200/90"
+                              style={{ fontSize: `${slideInfoBodyFontSizePx}px`, lineHeight: slideInfoBodyLineHeight }}
+                            >
+                              ИИ анализирует показания датчиков, фото и местоположение, рассчитывает оптимальные значения
+                              влажности, температуры и освещения и отправляет команды обратно в БСР.
+                            </p>
+                          </div>
+                        </div>
+                      </div>
+                    </article>
+                  );
+                }
+
+                if (index === 7) {
+                  return (
+                    <article
+                      key="equipment-slide"
+                      className="relative flex h-full w-full shrink-0 flex-col px-[clamp(1.25rem,3.2vw,4.5rem)] py-[clamp(1.25rem,2.6vw,3.5rem)]"
+                    >
+                      <div className="mx-auto flex w-full max-w-[min(1600px,96%)] flex-1 flex-col">
+                        <h2
+                          className="font-semibold tracking-tight text-slate-100"
+                          style={{ fontSize: `${slideInfoTitleFontSizePx}px`, lineHeight: 1.05 }}
+                        >
+                          Используемое оборудование
+                        </h2>
+
+                        <div
+                          className="mt-[clamp(1.5rem,3vw,3.5rem)] grid flex-1 grid-cols-2"
+                          style={{ gap: `${slideInfoGridGapPx}px` }}
+                        >
+                          <div
+                            className="border border-white/10 bg-white/5"
+                            style={{
+                              borderRadius: `${slideInfoCardRadiusPx}px`,
+                              padding: `${slideInfoCardPaddingY}px ${slideInfoCardPaddingX}px`,
+                            }}
+                          >
+                            <h3
+                              className="font-semibold text-slate-100"
+                              style={{ fontSize: `${slideInfoSectionTitleFontSizePx}px`, lineHeight: 1.15 }}
+                            >
+                              Конструкция и материалы
+                            </h3>
+                            <ul
+                              className="list-disc pl-5 text-slate-200/90"
+                              style={{
+                                marginTop: `${slideInfoSectionGapPx}px`,
+                                fontSize: `${slideInfoBodyFontSizePx}px`,
+                                lineHeight: slideInfoBodyLineHeight,
+                                display: "grid",
+                                rowGap: `${slideInfoItemGapPx}px`,
+                              }}
+                            >
+                              <li>Фанера</li>
+                              <li>Оргстекло</li>
+                              <li>PLA-пластик</li>
+                              <li>Металлические крепежи</li>
+                            </ul>
+                          </div>
+
+                          <div
+                            className="border border-white/10 bg-white/5"
+                            style={{
+                              borderRadius: `${slideInfoCardRadiusPx}px`,
+                              padding: `${slideInfoCardPaddingY}px ${slideInfoCardPaddingX}px`,
+                            }}
+                          >
+                            <h3
+                              className="font-semibold text-slate-100"
+                              style={{ fontSize: `${slideInfoSectionTitleFontSizePx}px`, lineHeight: 1.15 }}
+                            >
+                              Оборудование
+                            </h3>
+                            <ul
+                              className="list-disc pl-5 text-slate-200/90"
+                              style={{
+                                marginTop: `${slideInfoSectionGapPx}px`,
+                                fontSize: `${slideInfoBodyFontSizePx}px`,
+                                lineHeight: slideInfoBodyLineHeight,
+                                display: "grid",
+                                rowGap: `${slideInfoItemGapPx}px`,
+                              }}
+                            >
+                              <li>3D-принтер</li>
+                              <li>ЧПУ-станок</li>
+                              <li>Инструменты (отвертка, молоток и т.п.)</li>
+                            </ul>
                           </div>
                         </div>
                       </div>
