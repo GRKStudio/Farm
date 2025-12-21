@@ -4,6 +4,7 @@
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
+import { MagicBentoCard, MagicBentoSpotlight } from "@/components/MagicBento";
 import codcLogoPng from "./photo_2025-12-12_17-04-36.png";
 import quantLogoPng from "./quantLogo.png";
 import test1Png from "./test1.png";
@@ -49,6 +50,16 @@ type Slide3Sizing = {
   footerFontSizePx: number;
   footerOffsetPx: number;
   footerReservePx: number;
+};
+
+type Slide4Sizing = {
+  titleFontSizePx: number;
+  gridGapPx: number;
+  cardPaddingX: number;
+  cardPaddingY: number;
+  cardRadiusPx: number;
+  cardTitleFontSizePx: number;
+  cardTextLineHeight: number;
 };
 
 const computeTeamSlideSizing = (screenWidth: number): TeamSlideSizing => {
@@ -174,6 +185,42 @@ const computeSlide3Sizing = (screenWidth: number): Slide3Sizing => {
   };
 };
 
+const computeSlide4Sizing = (screenWidth: number): Slide4Sizing => {
+  if (screenWidth >= 2440) {
+    return {
+      titleFontSizePx: 64,
+      gridGapPx: 44,
+      cardPaddingX: 42,
+      cardPaddingY: 34,
+      cardRadiusPx: 30,
+      cardTitleFontSizePx: 34,
+      cardTextLineHeight: 1.35,
+    };
+  }
+
+  if (screenWidth >= 1920) {
+    return {
+      titleFontSizePx: 52,
+      gridGapPx: 32,
+      cardPaddingX: 30,
+      cardPaddingY: 24,
+      cardRadiusPx: 26,
+      cardTitleFontSizePx: 28,
+      cardTextLineHeight: 1.35,
+    };
+  }
+
+  return {
+    titleFontSizePx: 34,
+    gridGapPx: 20,
+    cardPaddingX: 20,
+    cardPaddingY: 18,
+    cardRadiusPx: 22,
+    cardTitleFontSizePx: 20,
+    cardTextLineHeight: 1.3,
+  };
+};
+
 export default function PresentationPage() {
   const [isStarted, setIsStarted] = useState(false);
   const [taglineText, setTaglineText] = useState("");
@@ -189,6 +236,7 @@ export default function PresentationPage() {
   const [monitorInfo, setMonitorInfo] = useState<{ width: number; height: number; ratio: number } | null>(null);
   const [teamSlideSizing, setTeamSlideSizing] = useState<TeamSlideSizing>(() => computeTeamSlideSizing(1280));
   const [slide3Sizing, setSlide3Sizing] = useState<Slide3Sizing>(() => computeSlide3Sizing(1280));
+  const [slide4Sizing, setSlide4Sizing] = useState<Slide4Sizing>(() => computeSlide4Sizing(1280));
 
   const slideFrameRef = useRef<HTMLDivElement | null>(null);
   const logoMeasureRef = useRef<HTMLSpanElement | null>(null);
@@ -199,6 +247,7 @@ export default function PresentationPage() {
     taglineScale: number;
     taglineBoxWidth: number;
   } | null>(null);
+  const slide4BentoRef = useRef<HTMLDivElement | null>(null);
 
   const introTaglineFinal = "- код изменяющий будущее";
 
@@ -344,6 +393,7 @@ export default function PresentationPage() {
       setLogoSizePx(computeLogoSize(screenWidth));
       setTeamSlideSizing(computeTeamSlideSizing(screenWidth));
       setSlide3Sizing(computeSlide3Sizing(screenWidth));
+      setSlide4Sizing(computeSlide4Sizing(screenWidth));
       setMonitorUnsupported(!isSupported(screenWidth, screenHeight));
     };
 
@@ -397,6 +447,16 @@ export default function PresentationPage() {
     footerOffsetPx,
     footerReservePx,
   } = slide3Sizing;
+
+  const {
+    titleFontSizePx: slide4TitleFontSizePx,
+    gridGapPx: slide4GridGapPx,
+    cardPaddingX: slide4CardPaddingX,
+    cardPaddingY: slide4CardPaddingY,
+    cardRadiusPx: slide4CardRadiusPx,
+    cardTitleFontSizePx: slide4CardTitleFontSizePx,
+    cardTextLineHeight: slide4CardTextLineHeight,
+  } = slide4Sizing;
 
   useEffect(() => {
     setBrandPinned(slideIndex > 1);
@@ -951,6 +1011,90 @@ export default function PresentationPage() {
                       >
                         Целевой аудиторией являются: Люди с ограничеными возможностями, недостатком времени,
                         проживающие в суровых климатных условиях.
+                      </div>
+                    </article>
+                  );
+                }
+
+                if (index === 3) {
+                  return (
+                    <article
+                      key="tasks-slide"
+                      className="relative flex h-full w-full shrink-0 flex-col px-[clamp(1.25rem,3.2vw,4.5rem)] py-[clamp(1.25rem,2.6vw,3.5rem)]"
+                    >
+                      <div className="mx-auto flex w-full max-w-[min(1500px,92%)] flex-1 flex-col">
+                        <h2
+                          className="font-semibold tracking-tight text-slate-100"
+                          style={{ fontSize: `${slide4TitleFontSizePx}px`, lineHeight: 1.05 }}
+                        >
+                          Задачи проекта
+                        </h2>
+
+                        <div className="relative mt-[clamp(1.5rem,3vw,3.5rem)] flex-1">
+                          <MagicBentoSpotlight gridRef={slide4BentoRef} cardSelector=".magic-bento-card" />
+                          <div
+                            ref={slide4BentoRef}
+                            className="bento-section grid grid-cols-2"
+                            style={{ gap: `${slide4GridGapPx}px` }}
+                          >
+                            {[
+                              {
+                                id: "01",
+                                text: "Создать автоматическую систему для выращивания экзотических растений на 3 ячейки.",
+                              },
+                              {
+                                id: "02",
+                                text: "Разработать сайт для управления фермой.",
+                              },
+                              {
+                                id: "03",
+                                text: "Автоматизировать управление при помощи искусственного интеллекта.",
+                              },
+                              {
+                                id: "04",
+                                text: "Адаптировать искусственный интеллект под задачи фермы.",
+                              },
+                            ].map((task) => (
+                              <MagicBentoCard
+                                key={task.id}
+                                as="article"
+                                className="magic-bento-card card--border-glow"
+                                enableTilt={false}
+                                enableMagnetism={false}
+                                clickEffect={true}
+                                style={{
+                                  borderRadius: `${slide4CardRadiusPx}px`,
+                                  padding: `${slide4CardPaddingY}px ${slide4CardPaddingX}px`,
+                                  border: "1px solid rgba(255,255,255,0.12)",
+                                  background: "rgba(255,255,255,0.05)",
+                                  minHeight: "unset",
+                                }}
+                              >
+                                <div
+                                  className="text-slate-200/80"
+                                  style={{
+                                    fontSize: `${Math.max(12, slide4CardTitleFontSizePx - 12)}px`,
+                                    letterSpacing: "0.08em",
+                                    textTransform: "uppercase",
+                                    fontWeight: 600,
+                                  }}
+                                >
+                                  {task.id}
+                                </div>
+                                <p
+                                  className="mt-[clamp(0.5rem,1vw,1.25rem)] text-slate-200/95"
+                                  style={{
+                                    fontSize: `${slide4CardTitleFontSizePx}px`,
+                                    lineHeight: slide4CardTextLineHeight,
+                                    fontWeight: 600,
+                                  }}
+                                >
+                                  {task.text}
+                                </p>
+                              </MagicBentoCard>
+                            ))}
+                          </div>
+                        </div>
                       </div>
                     </article>
                   );
