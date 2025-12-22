@@ -1840,6 +1840,18 @@ export default function PresentationPage() {
                                 image: "/presentation/fasteners.jpg",
                               },
                               {
+                                title: "Датчики",
+                                description: "DHT11, датчик влажности почвы и фоторезистор.",
+                                category: "Электроника",
+                                image: "/presentation/sensors.png",
+                              },
+                              {
+                                title: "ESP32",
+                                description: "Контроллер для связи и управления системой.",
+                                category: "Электроника",
+                                image: "/presentation/esp32.jpg",
+                              },
+                              {
                                 title: "3D-принтер",
                                 description: "Печать пластиковых элементов и корпусов.",
                                 category: "Оборудование",
