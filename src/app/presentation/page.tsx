@@ -85,6 +85,9 @@ type Slide8Sizing = {
   cardTitleFontSizePx: number;
   cardTextFontSizePx: number;
   imageHeightPx: number;
+  cardMinHeightPx: number;
+  scrollAreaHeightPx: number;
+  scrollHintPx: number;
 };
 
 type Slide6Sizing = {
@@ -321,11 +324,14 @@ const computeSlide8Sizing = (screenWidth: number): Slide8Sizing => {
       titleFontSizePx: 64,
       gridGapPx: 28,
       cardPaddingX: 26,
-      cardPaddingY: 20,
+      cardPaddingY: 26,
       cardRadiusPx: 24,
       cardTitleFontSizePx: 22,
       cardTextFontSizePx: 16,
-      imageHeightPx: 170,
+      imageHeightPx: 200,
+      cardMinHeightPx: 280,
+      scrollAreaHeightPx: 620,
+      scrollHintPx: 90,
     };
   }
 
@@ -334,11 +340,14 @@ const computeSlide8Sizing = (screenWidth: number): Slide8Sizing => {
       titleFontSizePx: 52,
       gridGapPx: 22,
       cardPaddingX: 20,
-      cardPaddingY: 16,
+      cardPaddingY: 22,
       cardRadiusPx: 22,
       cardTitleFontSizePx: 18,
       cardTextFontSizePx: 14,
-      imageHeightPx: 150,
+      imageHeightPx: 180,
+      cardMinHeightPx: 240,
+      scrollAreaHeightPx: 520,
+      scrollHintPx: 70,
     };
   }
 
@@ -346,11 +355,14 @@ const computeSlide8Sizing = (screenWidth: number): Slide8Sizing => {
     titleFontSizePx: 34,
     gridGapPx: 16,
     cardPaddingX: 16,
-    cardPaddingY: 12,
+    cardPaddingY: 18,
     cardRadiusPx: 18,
     cardTitleFontSizePx: 16,
     cardTextFontSizePx: 12,
-    imageHeightPx: 120,
+    imageHeightPx: 150,
+    cardMinHeightPx: 200,
+    scrollAreaHeightPx: 420,
+    scrollHintPx: 55,
   };
 };
 
@@ -548,6 +560,8 @@ export default function PresentationPage() {
   const slide3BentoRef = useRef<HTMLDivElement | null>(null);
   const slide4BentoRef = useRef<HTMLDivElement | null>(null);
   const slide5BentoRef = useRef<HTMLDivElement | null>(null);
+  const slide8ScrollRef = useRef<HTMLDivElement | null>(null);
+  const slide8AutoScrolledRef = useRef(false);
 
   const introTaglineFinal = "- код изменяющий будущее";
 
@@ -782,6 +796,9 @@ export default function PresentationPage() {
     cardTitleFontSizePx: slide8CardTitleFontSizePx,
     cardTextFontSizePx: slide8CardTextFontSizePx,
     imageHeightPx: slide8ImageHeightPx,
+    cardMinHeightPx: slide8CardMinHeightPx,
+    scrollAreaHeightPx: slide8ScrollAreaHeightPx,
+    scrollHintPx: slide8ScrollHintPx,
   } = slide8Sizing;
 
   const {
@@ -896,6 +913,19 @@ export default function PresentationPage() {
 
     return () => window.clearInterval(timer);
   }, [isStarted]);
+
+  useEffect(() => {
+    if (slideIndex !== 7) return;
+    if (slide8AutoScrolledRef.current) return;
+    const target = slide8ScrollRef.current;
+    if (!target) return;
+    slide8AutoScrolledRef.current = true;
+    const offset = Math.min(slide8ScrollHintPx, target.scrollHeight - target.clientHeight);
+    if (offset <= 0) return;
+    window.requestAnimationFrame(() => {
+      target.scrollTo({ top: offset, behavior: "smooth" });
+    });
+  }, [slide8ScrollHintPx, slideIndex]);
 
 	  useEffect(() => {
 	    if (!isStarted) return;
@@ -1774,7 +1804,15 @@ export default function PresentationPage() {
                           Используемое оборудование
                         </h2>
 
-                        <div className="mt-[clamp(1.5rem,3vw,3.5rem)] flex-1">
+                        <div
+                          className="mt-[clamp(1.5rem,3vw,3.5rem)] flex-1"
+                          ref={slide8ScrollRef}
+                          style={{
+                            maxHeight: `${slide8ScrollAreaHeightPx}px`,
+                            overflowY: "auto",
+                            paddingRight: "6px",
+                          }}
+                        >
                           <ChromaGrid
                             items={[
                               {
@@ -1824,6 +1862,7 @@ export default function PresentationPage() {
                             gapPx={slide8GridGapPx}
                             radiusPx={slide8CardRadiusPx}
                             imageHeightPx={slide8ImageHeightPx}
+                            cardMinHeightPx={slide8CardMinHeightPx}
                             paddingX={slide8CardPaddingX}
                             paddingY={slide8CardPaddingY}
                             titleFontSizePx={slide8CardTitleFontSizePx}

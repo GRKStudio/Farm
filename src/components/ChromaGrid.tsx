@@ -17,6 +17,7 @@ type ChromaGridProps = {
   gapPx?: number;
   radiusPx?: number;
   imageHeightPx?: number;
+  cardMinHeightPx?: number;
   paddingX?: number;
   paddingY?: number;
   titleFontSizePx?: number;
@@ -35,6 +36,7 @@ export default function ChromaGrid({
   gapPx = 24,
   radiusPx = 24,
   imageHeightPx = 160,
+  cardMinHeightPx = 220,
   paddingX = 20,
   paddingY = 16,
   titleFontSizePx = 20,
@@ -45,6 +47,7 @@ export default function ChromaGrid({
       {items.map((item) => {
         const style = {
           borderRadius: `${radiusPx}px`,
+          minHeight: `${cardMinHeightPx}px`,
           "--chroma-image-height": `${imageHeightPx}px`,
         } as CSSProperties;
 
