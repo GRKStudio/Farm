@@ -6,6 +6,7 @@ import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from "rea
 
 import { Canvas } from "@react-three/fiber";
 import { Bounds, Clone, OrbitControls, useGLTF } from "@react-three/drei";
+import ChromaGrid from "@/components/ChromaGrid";
 import { MagicBentoCard, MagicBentoSpotlight } from "@/components/MagicBento";
 import codcLogoPng from "./photo_2025-12-12_17-04-36.png";
 import quantLogoPng from "./quantLogo.png";
@@ -73,6 +74,17 @@ type Slide5Sizing = {
   cardTitleFontSizePx: number;
   cardTextFontSizePx: number;
   cardTextLineHeight: number;
+};
+
+type Slide8Sizing = {
+  titleFontSizePx: number;
+  gridGapPx: number;
+  cardPaddingX: number;
+  cardPaddingY: number;
+  cardRadiusPx: number;
+  cardTitleFontSizePx: number;
+  cardTextFontSizePx: number;
+  imageHeightPx: number;
 };
 
 type Slide6Sizing = {
@@ -303,6 +315,45 @@ const computeSlide5Sizing = (screenWidth: number): Slide5Sizing => {
   };
 };
 
+const computeSlide8Sizing = (screenWidth: number): Slide8Sizing => {
+  if (screenWidth >= 2440) {
+    return {
+      titleFontSizePx: 64,
+      gridGapPx: 28,
+      cardPaddingX: 26,
+      cardPaddingY: 20,
+      cardRadiusPx: 24,
+      cardTitleFontSizePx: 22,
+      cardTextFontSizePx: 16,
+      imageHeightPx: 170,
+    };
+  }
+
+  if (screenWidth >= 1920) {
+    return {
+      titleFontSizePx: 52,
+      gridGapPx: 22,
+      cardPaddingX: 20,
+      cardPaddingY: 16,
+      cardRadiusPx: 22,
+      cardTitleFontSizePx: 18,
+      cardTextFontSizePx: 14,
+      imageHeightPx: 150,
+    };
+  }
+
+  return {
+    titleFontSizePx: 34,
+    gridGapPx: 16,
+    cardPaddingX: 16,
+    cardPaddingY: 12,
+    cardRadiusPx: 18,
+    cardTitleFontSizePx: 16,
+    cardTextFontSizePx: 12,
+    imageHeightPx: 120,
+  };
+};
+
 const computeSlide6Sizing = (screenWidth: number): Slide6Sizing => {
   if (screenWidth >= 2440) {
     return {
@@ -448,12 +499,7 @@ const ModelCard = ({
       {label}
     </div>
     <div className="relative flex-1">
-      <Canvas
-        dpr={[1, 2]}
-        frameloop="always"
-        camera={{ position: [0, 0, 3.2], fov: 45 }}
-        style={{ width: "100%", height: "100%", pointerEvents: "none" }}
-      >
+      <Canvas dpr={[1, 2]} frameloop="always" camera={{ position: [0, 0, 3.2], fov: 45 }}>
         <ambientLight intensity={0.7} />
         <directionalLight position={[3, 4, 5]} intensity={0.9} />
         <Suspense fallback={null}>
@@ -461,7 +507,7 @@ const ModelCard = ({
             <FarmModel scale={scale} rotation={rotation} />
           </Bounds>
         </Suspense>
-        <OrbitControls enablePan={false} enableZoom={false} autoRotate autoRotateSpeed={0.6} />
+        <OrbitControls enablePan={false} enableZoom={false} />
       </Canvas>
     </div>
   </div>
@@ -486,6 +532,7 @@ export default function PresentationPage() {
   const [slide3Sizing, setSlide3Sizing] = useState<Slide3Sizing>(() => computeSlide3Sizing(1280));
   const [slide4Sizing, setSlide4Sizing] = useState<Slide4Sizing>(() => computeSlide4Sizing(1280));
   const [slide5Sizing, setSlide5Sizing] = useState<Slide5Sizing>(() => computeSlide5Sizing(1280));
+  const [slide8Sizing, setSlide8Sizing] = useState<Slide8Sizing>(() => computeSlide8Sizing(1280));
   const [slide6Sizing, setSlide6Sizing] = useState<Slide6Sizing>(() => computeSlide6Sizing(1280));
   const [slideInfoSizing, setSlideInfoSizing] = useState<SlideInfoSizing>(() => computeSlideInfoSizing(1280));
 
@@ -648,6 +695,7 @@ export default function PresentationPage() {
       setSlide3Sizing(computeSlide3Sizing(screenWidth));
       setSlide4Sizing(computeSlide4Sizing(screenWidth));
       setSlide5Sizing(computeSlide5Sizing(screenWidth));
+      setSlide8Sizing(computeSlide8Sizing(screenWidth));
       setSlide6Sizing(computeSlide6Sizing(screenWidth));
       setSlideInfoSizing(computeSlideInfoSizing(screenWidth));
       setMonitorUnsupported(!isSupported(screenWidth, screenHeight));
@@ -724,6 +772,17 @@ export default function PresentationPage() {
     cardTextFontSizePx: slide5CardTextFontSizePx,
     cardTextLineHeight: slide5CardTextLineHeight,
   } = slide5Sizing;
+
+  const {
+    titleFontSizePx: slide8TitleFontSizePx,
+    gridGapPx: slide8GridGapPx,
+    cardPaddingX: slide8CardPaddingX,
+    cardPaddingY: slide8CardPaddingY,
+    cardRadiusPx: slide8CardRadiusPx,
+    cardTitleFontSizePx: slide8CardTitleFontSizePx,
+    cardTextFontSizePx: slide8CardTextFontSizePx,
+    imageHeightPx: slide8ImageHeightPx,
+  } = slide8Sizing;
 
   const {
     titleFontSizePx: slide6TitleFontSizePx,
@@ -1588,22 +1647,14 @@ export default function PresentationPage() {
                             </div>
                           </div>
 
-                          <div className="flex flex-col" style={{ gap: `${slide6CardGapPx}px` }}>
+                          <div className="flex items-center justify-center">
                             <ModelCard
-                              label="Визуализация БСР"
-                              heightPx={modelCardHeightPx}
+                              label="Визуализация БУИ и БСР"
+                              heightPx={modelCardHeightPx * 2 + slide6CardGapPx}
                               labelFontSizePx={modelLabelFontSizePx}
                               radiusPx={slide6CardRadiusPx}
                               scale={modelScale}
-                              rotation={[0, 0.4, 0]}
-                            />
-                            <ModelCard
-                              label="Визуализация БУИ"
-                              heightPx={modelCardHeightPx}
-                              labelFontSizePx={modelLabelFontSizePx}
-                              radiusPx={slide6CardRadiusPx}
-                              scale={modelScale}
-                              rotation={[0, -0.4, 0]}
+                              rotation={[0, 0.35, 0]}
                             />
                           </div>
                         </div>
@@ -1648,8 +1699,23 @@ export default function PresentationPage() {
                               style={{ fontSize: `${slideInfoBodyFontSizePx}px`, lineHeight: slideInfoBodyLineHeight }}
                             >
                               БУИ агрегирует информацию с датчиков и камеры и отправляет её по Wi-Fi на сайт. Веб-часть
-                              размещена на Vercel и построена на Next.js.
+                              размещена на Vercel и построена на Next.js. Система хранит историю измерений и позволяет
+                              видеть состояние ячеек в реальном времени.
                             </p>
+                            <ul
+                              className="list-disc pl-5 text-slate-200/85"
+                              style={{
+                                marginTop: `${slideInfoSectionGapPx}px`,
+                                fontSize: `${slideInfoBodyFontSizePx}px`,
+                                lineHeight: slideInfoBodyLineHeight,
+                                display: "grid",
+                                rowGap: `${slideInfoItemGapPx}px`,
+                              }}
+                            >
+                              <li>Панель мониторинга с графиками и журналом событий.</li>
+                              <li>REST-интерфейс для обмена данными и командами.</li>
+                              <li>Уведомления о выходе параметров за пределы.</li>
+                            </ul>
                           </div>
 
                           <div
@@ -1670,8 +1736,23 @@ export default function PresentationPage() {
                               style={{ fontSize: `${slideInfoBodyFontSizePx}px`, lineHeight: slideInfoBodyLineHeight }}
                             >
                               ИИ анализирует показания датчиков, фото и местоположение, рассчитывает оптимальные значения
-                              влажности, температуры и освещения и отправляет команды обратно в БСР.
+                              влажности, температуры и освещения и отправляет команды обратно в БСР. Алгоритмы учитывают
+                              динамику роста растений и адаптируют режимы под сезон и фазу развития.
                             </p>
+                            <ul
+                              className="list-disc pl-5 text-slate-200/85"
+                              style={{
+                                marginTop: `${slideInfoSectionGapPx}px`,
+                                fontSize: `${slideInfoBodyFontSizePx}px`,
+                                lineHeight: slideInfoBodyLineHeight,
+                                display: "grid",
+                                rowGap: `${slideInfoItemGapPx}px`,
+                              }}
+                            >
+                              <li>Режимы корректируются по фото и фактическим показателям.</li>
+                              <li>Сценарии управления можно обновлять дистанционно.</li>
+                              <li>ИИ подбирает оптимальные параметры без участия человека.</li>
+                            </ul>
                           </div>
                         </div>
                       </div>
@@ -1688,73 +1769,66 @@ export default function PresentationPage() {
                       <div className="mx-auto flex w-full max-w-[min(1600px,96%)] flex-1 flex-col">
                         <h2
                           className="font-semibold tracking-tight text-slate-100"
-                          style={{ fontSize: `${slideInfoTitleFontSizePx}px`, lineHeight: 1.05 }}
+                          style={{ fontSize: `${slide8TitleFontSizePx}px`, lineHeight: 1.05 }}
                         >
                           Используемое оборудование
                         </h2>
 
-                        <div
-                          className="mt-[clamp(1.5rem,3vw,3.5rem)] grid flex-1 grid-cols-2"
-                          style={{ gap: `${slideInfoGridGapPx}px` }}
-                        >
-                          <div
-                            className="border border-white/10 bg-white/5"
-                            style={{
-                              borderRadius: `${slideInfoCardRadiusPx}px`,
-                              padding: `${slideInfoCardPaddingY}px ${slideInfoCardPaddingX}px`,
-                            }}
-                          >
-                            <h3
-                              className="font-semibold text-slate-100"
-                              style={{ fontSize: `${slideInfoSectionTitleFontSizePx}px`, lineHeight: 1.15 }}
-                            >
-                              Конструкция и материалы
-                            </h3>
-                            <ul
-                              className="list-disc pl-5 text-slate-200/90"
-                              style={{
-                                marginTop: `${slideInfoSectionGapPx}px`,
-                                fontSize: `${slideInfoBodyFontSizePx}px`,
-                                lineHeight: slideInfoBodyLineHeight,
-                                display: "grid",
-                                rowGap: `${slideInfoItemGapPx}px`,
-                              }}
-                            >
-                              <li>Фанера</li>
-                              <li>Оргстекло</li>
-                              <li>PLA-пластик</li>
-                              <li>Металлические крепежи</li>
-                            </ul>
-                          </div>
-
-                          <div
-                            className="border border-white/10 bg-white/5"
-                            style={{
-                              borderRadius: `${slideInfoCardRadiusPx}px`,
-                              padding: `${slideInfoCardPaddingY}px ${slideInfoCardPaddingX}px`,
-                            }}
-                          >
-                            <h3
-                              className="font-semibold text-slate-100"
-                              style={{ fontSize: `${slideInfoSectionTitleFontSizePx}px`, lineHeight: 1.15 }}
-                            >
-                              Оборудование
-                            </h3>
-                            <ul
-                              className="list-disc pl-5 text-slate-200/90"
-                              style={{
-                                marginTop: `${slideInfoSectionGapPx}px`,
-                                fontSize: `${slideInfoBodyFontSizePx}px`,
-                                lineHeight: slideInfoBodyLineHeight,
-                                display: "grid",
-                                rowGap: `${slideInfoItemGapPx}px`,
-                              }}
-                            >
-                              <li>3D-принтер</li>
-                              <li>ЧПУ-станок</li>
-                              <li>Инструменты (отвертка, молоток и т.п.)</li>
-                            </ul>
-                          </div>
+                        <div className="mt-[clamp(1.5rem,3vw,3.5rem)] flex-1">
+                          <ChromaGrid
+                            items={[
+                              {
+                                title: "Фанера",
+                                description: "Основа каркаса и несущих панелей.",
+                                category: "Материалы",
+                                image: "/presentation/plywood.jpg",
+                              },
+                              {
+                                title: "Оргстекло",
+                                description: "Прозрачные панели и защита ячеек.",
+                                category: "Материалы",
+                                image: "/presentation/acrylic.jpg",
+                              },
+                              {
+                                title: "PLA-пластик",
+                                description: "Детали, держатели и узлы крепления.",
+                                category: "Материалы",
+                                image: "/presentation/pla.jpg",
+                              },
+                              {
+                                title: "Крепежи",
+                                description: "Металлические винты и соединители.",
+                                category: "Материалы",
+                                image: "/presentation/fasteners.jpg",
+                              },
+                              {
+                                title: "3D-принтер",
+                                description: "Печать пластиковых элементов и корпусов.",
+                                category: "Оборудование",
+                                image: "/presentation/3d-printer.jpg",
+                              },
+                              {
+                                title: "ЧПУ-станок",
+                                description: "Точная обработка фанеры и оргстекла.",
+                                category: "Оборудование",
+                                image: "/presentation/cnc.jpg",
+                              },
+                              {
+                                title: "Инструменты",
+                                description: "Сборка, обслуживание и мелкий ремонт.",
+                                category: "Оборудование",
+                                image: "/presentation/tools.jpg",
+                              },
+                            ]}
+                            columns={3}
+                            gapPx={slide8GridGapPx}
+                            radiusPx={slide8CardRadiusPx}
+                            imageHeightPx={slide8ImageHeightPx}
+                            paddingX={slide8CardPaddingX}
+                            paddingY={slide8CardPaddingY}
+                            titleFontSizePx={slide8CardTitleFontSizePx}
+                            bodyFontSizePx={slide8CardTextFontSizePx}
+                          />
                         </div>
                       </div>
                     </article>
