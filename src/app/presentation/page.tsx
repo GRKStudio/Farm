@@ -8,6 +8,7 @@ import { Canvas } from "@react-three/fiber";
 import { Bounds, Clone, OrbitControls, useGLTF } from "@react-three/drei";
 import ChromaGrid from "@/components/ChromaGrid";
 import { MagicBentoCard, MagicBentoSpotlight } from "@/components/MagicBento";
+import { Bot, Globe, SlidersHorizontal } from "lucide-react";
 import codcLogoPng from "./photo_2025-12-12_17-04-36.png";
 import quantLogoPng from "./quantLogo.png";
 import test1Png from "./test1.png";
@@ -126,6 +127,16 @@ type Slide9Sizing = {
   blockRadiusPx: number;
   blockPaddingPx: number;
   blockTitleFontSizePx: number;
+  bodyFontSizePx: number;
+  bodyLineHeight: number;
+};
+
+type Slide10Sizing = {
+  titleFontSizePx: number;
+  introFontSizePx: number;
+  itemGapPx: number;
+  iconSizePx: number;
+  headingFontSizePx: number;
   bodyFontSizePx: number;
   bodyLineHeight: number;
 };
@@ -514,6 +525,42 @@ const computeSlide9Sizing = (screenWidth: number): Slide9Sizing => {
   };
 };
 
+const computeSlide10Sizing = (screenWidth: number): Slide10Sizing => {
+  if (screenWidth >= 2440) {
+    return {
+      titleFontSizePx: 64,
+      introFontSizePx: 24,
+      itemGapPx: 28,
+      iconSizePx: 36,
+      headingFontSizePx: 28,
+      bodyFontSizePx: 20,
+      bodyLineHeight: 1.45,
+    };
+  }
+
+  if (screenWidth >= 1920) {
+    return {
+      titleFontSizePx: 52,
+      introFontSizePx: 18,
+      itemGapPx: 22,
+      iconSizePx: 28,
+      headingFontSizePx: 22,
+      bodyFontSizePx: 16,
+      bodyLineHeight: 1.4,
+    };
+  }
+
+  return {
+    titleFontSizePx: 34,
+    introFontSizePx: 14,
+    itemGapPx: 18,
+    iconSizePx: 22,
+    headingFontSizePx: 18,
+    bodyFontSizePx: 13,
+    bodyLineHeight: 1.35,
+  };
+};
+
 const FARM_MODEL_URL = "/presentation/farm.glb";
 
 const FarmModel = ({
@@ -594,6 +641,7 @@ export default function PresentationPage() {
   const [slide6Sizing, setSlide6Sizing] = useState<Slide6Sizing>(() => computeSlide6Sizing(1280));
   const [slideInfoSizing, setSlideInfoSizing] = useState<SlideInfoSizing>(() => computeSlideInfoSizing(1280));
   const [slide9Sizing, setSlide9Sizing] = useState<Slide9Sizing>(() => computeSlide9Sizing(1280));
+  const [slide10Sizing, setSlide10Sizing] = useState<Slide10Sizing>(() => computeSlide10Sizing(1280));
 
   const slideFrameRef = useRef<HTMLDivElement | null>(null);
   const logoMeasureRef = useRef<HTMLSpanElement | null>(null);
@@ -711,6 +759,15 @@ export default function PresentationPage() {
           "Отсутствие полного цикла автономного управления",
         ],
       },
+      {
+        title: "Ключевые преимущества",
+        subtitle: "Полный цикл автономного управления",
+        bullets: [
+          "ИИ управляет микроклиматом и режимами",
+          "Учёт региона, сезона и конкретных растений",
+          "Чат-бот с рекомендациями по выращиванию",
+        ],
+      },
     ],
     [],
   );
@@ -769,6 +826,7 @@ export default function PresentationPage() {
       setSlide6Sizing(computeSlide6Sizing(screenWidth));
       setSlideInfoSizing(computeSlideInfoSizing(screenWidth));
       setSlide9Sizing(computeSlide9Sizing(screenWidth));
+      setSlide10Sizing(computeSlide10Sizing(screenWidth));
       setMonitorUnsupported(!isSupported(screenWidth, screenHeight));
     };
 
@@ -897,6 +955,16 @@ export default function PresentationPage() {
     bodyFontSizePx: slide9BodyFontSizePx,
     bodyLineHeight: slide9BodyLineHeight,
   } = slide9Sizing;
+
+  const {
+    titleFontSizePx: slide10TitleFontSizePx,
+    introFontSizePx: slide10IntroFontSizePx,
+    itemGapPx: slide10ItemGapPx,
+    iconSizePx: slide10IconSizePx,
+    headingFontSizePx: slide10HeadingFontSizePx,
+    bodyFontSizePx: slide10BodyFontSizePx,
+    bodyLineHeight: slide10BodyLineHeight,
+  } = slide10Sizing;
 
   useEffect(() => {
     setBrandPinned(slideIndex > 1);
@@ -2016,7 +2084,7 @@ export default function PresentationPage() {
                             style={{ borderRadius: `${slide9BlockRadiusPx}px` }}
                           >
                             <div
-                              className="flex flex-col"
+                              className="flex flex-1 flex-col"
                               style={{ padding: `${slide9BlockPaddingPx}px`, gap: "0.5rem" }}
                             >
                               <div
@@ -2076,6 +2144,83 @@ export default function PresentationPage() {
                               </div>
                             </div>
                           </div>
+                        </div>
+                      </div>
+                    </article>
+                  );
+                }
+
+                if (index === 9) {
+                  return (
+                    <article
+                      key="advantages-key-slide"
+                      className="relative flex h-full w-full shrink-0 flex-col min-h-0 px-[clamp(1.25rem,3.2vw,4.5rem)] py-[clamp(1.25rem,2.6vw,3.5rem)]"
+                    >
+                      <div className="mx-auto flex w-full max-w-[min(1600px,92%)] flex-1 flex-col min-h-0">
+                        <h2
+                          className="font-semibold tracking-tight text-slate-100"
+                          style={{ fontSize: `${slide10TitleFontSizePx}px`, lineHeight: 1.05 }}
+                        >
+                          Ключевые преимущества
+                        </h2>
+                        <p
+                          className="mt-[clamp(0.8rem,1.4vw,1.6rem)] text-slate-200/80"
+                          style={{ fontSize: `${slide10IntroFontSizePx}px`, lineHeight: 1.4 }}
+                        >
+                          Полный доступ ИИ к ферме и использование изображений для определения состояния растений.
+                        </p>
+
+                        <div
+                          className="mt-[clamp(1.4rem,2.6vw,3rem)] flex flex-col"
+                          style={{ gap: `${slide10ItemGapPx}px` }}
+                        >
+                          {[
+                            {
+                              title: "Доступ ИИ к микроклимату",
+                              text: "ИИ управляет влажностью и температурой, обеспечивая оптимальные условия для каждой ячейки.",
+                              icon: SlidersHorizontal,
+                            },
+                            {
+                              title: "Контекст по региону и сезону",
+                              text: "Пользователь задает регион и растение, ИИ учитывает сезон, климат и требования культуры.",
+                              icon: Globe,
+                            },
+                            {
+                              title: "Чат-бот и рекомендации",
+                              text: "ИИ отвечает на вопросы о растениях и предлагает подходящие культуры для выращивания.",
+                              icon: Bot,
+                            },
+                          ].map((item) => (
+                            <div key={item.title} className="flex items-start gap-4">
+                              <div
+                                className="flex items-center justify-center rounded-full border border-white/10 bg-white/5"
+                                style={{
+                                  width: `${slide10IconSizePx * 2}px`,
+                                  height: `${slide10IconSizePx * 2}px`,
+                                }}
+                              >
+                                <item.icon
+                                  size={slide10IconSizePx}
+                                  className="text-slate-100/90"
+                                  strokeWidth={1.6}
+                                />
+                              </div>
+                              <div>
+                                <div
+                                  className="font-semibold text-slate-100"
+                                  style={{ fontSize: `${slide10HeadingFontSizePx}px`, lineHeight: 1.2 }}
+                                >
+                                  {item.title}
+                                </div>
+                                <p
+                                  className="mt-2 text-slate-200/85"
+                                  style={{ fontSize: `${slide10BodyFontSizePx}px`, lineHeight: slide10BodyLineHeight }}
+                                >
+                                  {item.text}
+                                </p>
+                              </div>
+                            </div>
+                          ))}
                         </div>
                       </div>
                     </article>
