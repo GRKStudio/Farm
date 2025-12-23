@@ -1805,9 +1805,9 @@ export default function PresentationPage() {
                   return (
                     <article
                       key="equipment-slide"
-                      className="relative flex h-full w-full shrink-0 flex-col px-[clamp(1.25rem,3.2vw,4.5rem)] py-[clamp(1.25rem,2.6vw,3.5rem)]"
+                      className="relative flex h-full w-full shrink-0 flex-col min-h-0 px-[clamp(1.25rem,3.2vw,4.5rem)] py-[clamp(1.25rem,2.6vw,3.5rem)]"
                     >
-                      <div className="mx-auto flex w-full max-w-[min(1600px,96%)] flex-1 flex-col">
+                      <div className="mx-auto flex w-full max-w-[min(1600px,96%)] flex-1 flex-col min-h-0">
                         <h2
                           className="font-semibold tracking-tight text-slate-100"
                           style={{ fontSize: `${slide8TitleFontSizePx}px`, lineHeight: 1.05 }}
@@ -1817,6 +1817,7 @@ export default function PresentationPage() {
 
                         <div
                           className="mt-[clamp(1.5rem,3vw,3.5rem)] flex-1 min-h-0"
+                          data-slide-scroll="equipment"
                           ref={slide8ScrollRef}
                           style={{
                             overflowY: "auto",
