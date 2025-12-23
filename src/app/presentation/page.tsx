@@ -86,7 +86,6 @@ type Slide8Sizing = {
   cardTextFontSizePx: number;
   imageHeightPx: number;
   cardMinHeightPx: number;
-  scrollAreaHeightPx: number;
   scrollHintPx: number;
 };
 
@@ -330,7 +329,6 @@ const computeSlide8Sizing = (screenWidth: number): Slide8Sizing => {
       cardTextFontSizePx: 16,
       imageHeightPx: 200,
       cardMinHeightPx: 280,
-      scrollAreaHeightPx: 620,
       scrollHintPx: 90,
     };
   }
@@ -346,7 +344,6 @@ const computeSlide8Sizing = (screenWidth: number): Slide8Sizing => {
       cardTextFontSizePx: 14,
       imageHeightPx: 180,
       cardMinHeightPx: 240,
-      scrollAreaHeightPx: 520,
       scrollHintPx: 70,
     };
   }
@@ -361,7 +358,6 @@ const computeSlide8Sizing = (screenWidth: number): Slide8Sizing => {
     cardTextFontSizePx: 12,
     imageHeightPx: 150,
     cardMinHeightPx: 200,
-    scrollAreaHeightPx: 420,
     scrollHintPx: 55,
   };
 };
@@ -797,7 +793,6 @@ export default function PresentationPage() {
     cardTextFontSizePx: slide8CardTextFontSizePx,
     imageHeightPx: slide8ImageHeightPx,
     cardMinHeightPx: slide8CardMinHeightPx,
-    scrollAreaHeightPx: slide8ScrollAreaHeightPx,
     scrollHintPx: slide8ScrollHintPx,
   } = slide8Sizing;
 
@@ -915,16 +910,32 @@ export default function PresentationPage() {
   }, [isStarted]);
 
   useEffect(() => {
-    if (slideIndex !== 7) return;
+    if (slideIndex !== 7) {
+      slide8AutoScrolledRef.current = false;
+      return;
+    }
     if (slide8AutoScrolledRef.current) return;
     const target = slide8ScrollRef.current;
     if (!target) return;
-    slide8AutoScrolledRef.current = true;
-    const offset = Math.min(slide8ScrollHintPx, target.scrollHeight - target.clientHeight);
-    if (offset <= 0) return;
-    window.requestAnimationFrame(() => {
-      target.scrollTo({ top: offset, behavior: "smooth" });
-    });
+    target.scrollTop = 0;
+    let attempts = 0;
+    const maxAttempts = 10;
+    const tryScroll = () => {
+      const current = slide8ScrollRef.current;
+      if (!current) return;
+      const offset = Math.min(slide8ScrollHintPx, current.scrollHeight - current.clientHeight);
+      if (offset > 0) {
+        slide8AutoScrolledRef.current = true;
+        current.scrollTo({ top: offset, behavior: "smooth" });
+        return;
+      }
+      attempts += 1;
+      if (attempts < maxAttempts) {
+        window.setTimeout(tryScroll, 120);
+      }
+    };
+
+    window.setTimeout(tryScroll, 120);
   }, [slide8ScrollHintPx, slideIndex]);
 
 	  useEffect(() => {
@@ -1595,7 +1606,7 @@ export default function PresentationPage() {
                       key="system-slide"
                       className="relative flex h-full w-full shrink-0 flex-col px-[clamp(1.25rem,3.2vw,4.5rem)] py-[clamp(1.25rem,2.6vw,3.5rem)]"
                     >
-                      <div className="mx-auto flex w-full max-w-[min(1600px,96%)] flex-1 flex-col">
+                      <div className="mx-auto flex w-full max-w-[min(1600px,96%)] flex-1 flex-col min-h-0">
                         <h2
                           className="font-semibold tracking-tight text-slate-100"
                           style={{ fontSize: `${slide6TitleFontSizePx}px`, lineHeight: 1.05 }}
@@ -1805,10 +1816,9 @@ export default function PresentationPage() {
                         </h2>
 
                         <div
-                          className="mt-[clamp(1.5rem,3vw,3.5rem)] flex-1"
+                          className="mt-[clamp(1.5rem,3vw,3.5rem)] flex-1 min-h-0"
                           ref={slide8ScrollRef}
                           style={{
-                            maxHeight: `${slide8ScrollAreaHeightPx}px`,
                             overflowY: "auto",
                             paddingRight: "6px",
                           }}
