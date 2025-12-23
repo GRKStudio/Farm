@@ -338,7 +338,7 @@ const computeSlide8Sizing = (screenWidth: number): Slide8Sizing => {
       cardRadiusPx: 24,
       cardTitleFontSizePx: 22,
       cardTextFontSizePx: 16,
-      imageHeightPx: 200,
+      imageHeightPx: 400,
       cardMinHeightPx: 320,
       scrollHintPx: 90,
     };
@@ -353,7 +353,7 @@ const computeSlide8Sizing = (screenWidth: number): Slide8Sizing => {
       cardRadiusPx: 22,
       cardTitleFontSizePx: 18,
       cardTextFontSizePx: 14,
-      imageHeightPx: 180,
+      imageHeightPx: 300,
       cardMinHeightPx: 280,
       scrollHintPx: 70,
     };
@@ -367,7 +367,7 @@ const computeSlide8Sizing = (screenWidth: number): Slide8Sizing => {
     cardRadiusPx: 18,
     cardTitleFontSizePx: 16,
     cardTextFontSizePx: 12,
-    imageHeightPx: 150,
+    imageHeightPx: 200,
     cardMinHeightPx: 240,
     scrollHintPx: 55,
   };
@@ -2047,8 +2047,8 @@ export default function PresentationPage() {
                             className="flex flex-1 overflow-hidden border border-white/10 bg-white/5"
                             style={{ borderRadius: `${slide9BlockRadiusPx}px` }}
                           >
-                            <div className="flex flex-1">
-                              <div className="h-full w-1/2">
+                            <div className="flex flex-1 flex-col">
+                              <div className="h-1/2 w-full">
                                 <img
                                   src="/presentation/right.jpg"
                                   alt=""
@@ -2056,7 +2056,7 @@ export default function PresentationPage() {
                                 />
                               </div>
                               <div
-                                className="flex w-1/2 flex-col justify-end"
+                                className="flex flex-1 flex-col justify-end"
                                 style={{ padding: `${slide9BlockPaddingPx}px` }}
                               >
                                 <div
