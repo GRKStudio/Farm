@@ -119,6 +119,17 @@ type SlideInfoSizing = {
   itemGapPx: number;
 };
 
+type Slide9Sizing = {
+  titleFontSizePx: number;
+  subtitleFontSizePx: number;
+  gapPx: number;
+  blockRadiusPx: number;
+  blockPaddingPx: number;
+  blockTitleFontSizePx: number;
+  bodyFontSizePx: number;
+  bodyLineHeight: number;
+};
+
 const computeTeamSlideSizing = (screenWidth: number): TeamSlideSizing => {
   if (screenWidth >= 2560) {
     return {
@@ -464,6 +475,45 @@ const computeSlideInfoSizing = (screenWidth: number): SlideInfoSizing => {
   };
 };
 
+const computeSlide9Sizing = (screenWidth: number): Slide9Sizing => {
+  if (screenWidth >= 2440) {
+    return {
+      titleFontSizePx: 64,
+      subtitleFontSizePx: 26,
+      gapPx: 40,
+      blockRadiusPx: 36,
+      blockPaddingPx: 32,
+      blockTitleFontSizePx: 28,
+      bodyFontSizePx: 20,
+      bodyLineHeight: 1.4,
+    };
+  }
+
+  if (screenWidth >= 1920) {
+    return {
+      titleFontSizePx: 52,
+      subtitleFontSizePx: 20,
+      gapPx: 28,
+      blockRadiusPx: 28,
+      blockPaddingPx: 24,
+      blockTitleFontSizePx: 22,
+      bodyFontSizePx: 16,
+      bodyLineHeight: 1.4,
+    };
+  }
+
+  return {
+    titleFontSizePx: 34,
+    subtitleFontSizePx: 14,
+    gapPx: 18,
+    blockRadiusPx: 22,
+    blockPaddingPx: 18,
+    blockTitleFontSizePx: 18,
+    bodyFontSizePx: 13,
+    bodyLineHeight: 1.35,
+  };
+};
+
 const FARM_MODEL_URL = "/presentation/farm.glb";
 
 const FarmModel = ({
@@ -543,6 +593,7 @@ export default function PresentationPage() {
   const [slide8Sizing, setSlide8Sizing] = useState<Slide8Sizing>(() => computeSlide8Sizing(1280));
   const [slide6Sizing, setSlide6Sizing] = useState<Slide6Sizing>(() => computeSlide6Sizing(1280));
   const [slideInfoSizing, setSlideInfoSizing] = useState<SlideInfoSizing>(() => computeSlideInfoSizing(1280));
+  const [slide9Sizing, setSlide9Sizing] = useState<Slide9Sizing>(() => computeSlide9Sizing(1280));
 
   const slideFrameRef = useRef<HTMLDivElement | null>(null);
   const logoMeasureRef = useRef<HTMLSpanElement | null>(null);
@@ -708,6 +759,7 @@ export default function PresentationPage() {
       setSlide8Sizing(computeSlide8Sizing(screenWidth));
       setSlide6Sizing(computeSlide6Sizing(screenWidth));
       setSlideInfoSizing(computeSlideInfoSizing(screenWidth));
+      setSlide9Sizing(computeSlide9Sizing(screenWidth));
       setMonitorUnsupported(!isSupported(screenWidth, screenHeight));
     };
 
@@ -826,6 +878,17 @@ export default function PresentationPage() {
     itemGapPx: slideInfoItemGapPx,
   } = slideInfoSizing;
 
+  const {
+    titleFontSizePx: slide9TitleFontSizePx,
+    subtitleFontSizePx: slide9SubtitleFontSizePx,
+    gapPx: slide9GapPx,
+    blockRadiusPx: slide9BlockRadiusPx,
+    blockPaddingPx: slide9BlockPaddingPx,
+    blockTitleFontSizePx: slide9BlockTitleFontSizePx,
+    bodyFontSizePx: slide9BodyFontSizePx,
+    bodyLineHeight: slide9BodyLineHeight,
+  } = slide9Sizing;
+
   useEffect(() => {
     setBrandPinned(slideIndex > 1);
   }, [slideIndex]);
@@ -935,9 +998,9 @@ export default function PresentationPage() {
             current.scrollTo({ top: 0, behavior: "smooth" });
             finalizeTimer = window.setTimeout(() => {
               current.scrollTop = 0;
-            }, 700);
-          }, 1200);
-        }, 160);
+            }, 350);
+          }, 600);
+        }, 80);
         return;
       }
       attempts += 1;
@@ -1909,6 +1972,101 @@ export default function PresentationPage() {
                             titleFontSizePx={slide8CardTitleFontSizePx}
                             bodyFontSizePx={slide8CardTextFontSizePx}
                           />
+                        </div>
+                      </div>
+                    </article>
+                  );
+                }
+
+                if (index === 8) {
+                  return (
+                    <article
+                      key="competitors-slide"
+                      className="relative flex h-full w-full shrink-0 flex-col min-h-0 px-[clamp(1.25rem,3.2vw,4.5rem)] py-[clamp(1.25rem,2.6vw,3.5rem)]"
+                    >
+                      <div className="mx-auto flex h-full w-full max-w-[min(1700px,96%)] flex-1 flex-col min-h-0">
+                        <h2
+                          className="font-semibold tracking-tight text-slate-100"
+                          style={{ fontSize: `${slide9TitleFontSizePx}px`, lineHeight: 1.05 }}
+                        >
+                          Конкуренты
+                        </h2>
+                        <p
+                          className="mt-[clamp(0.8rem,1.4vw,1.6rem)] text-slate-200/80"
+                          style={{ fontSize: `${slide9SubtitleFontSizePx}px`, lineHeight: 1.35 }}
+                        >
+                          Главного конкурента нет — но есть два косвенных.
+                        </p>
+
+                        <div
+                          className="mt-[clamp(1.2rem,2.4vw,2.8rem)] flex flex-1 min-h-0"
+                          style={{ gap: `${slide9GapPx}px` }}
+                        >
+                          <div
+                            className="flex flex-1 flex-col overflow-hidden border border-white/10 bg-white/5"
+                            style={{ borderRadius: `${slide9BlockRadiusPx}px` }}
+                          >
+                            <div
+                              className="flex flex-col"
+                              style={{ padding: `${slide9BlockPaddingPx}px`, gap: "0.5rem" }}
+                            >
+                              <div
+                                className="font-semibold text-slate-100"
+                                style={{ fontSize: `${slide9BlockTitleFontSizePx}px`, lineHeight: 1.15 }}
+                              >
+                                Aero Farms
+                              </div>
+                              <p
+                                className="text-slate-200/90"
+                                style={{ fontSize: `${slide9BodyFontSizePx}px`, lineHeight: slide9BodyLineHeight }}
+                              >
+                                Лидер в области автономного выращивания небольших агрокультур с использованием
+                                многочисленных сенсоров и датчиков. Они используют ИИ для оптимизации входящих данных,
+                                но не для автономного управления.
+                              </p>
+                            </div>
+                            <div className="flex-1">
+                              <img
+                                src="/presentation/left.jpg"
+                                alt=""
+                                className="h-full w-full object-cover"
+                              />
+                            </div>
+                          </div>
+
+                          <div
+                            className="flex flex-1 overflow-hidden border border-white/10 bg-white/5"
+                            style={{ borderRadius: `${slide9BlockRadiusPx}px` }}
+                          >
+                            <div className="flex flex-1">
+                              <div className="h-full w-1/2">
+                                <img
+                                  src="/presentation/right.jpg"
+                                  alt=""
+                                  className="h-full w-full object-cover"
+                                />
+                              </div>
+                              <div
+                                className="flex w-1/2 flex-col justify-end"
+                                style={{ padding: `${slide9BlockPaddingPx}px` }}
+                              >
+                                <div
+                                  className="font-semibold text-slate-100"
+                                  style={{ fontSize: `${slide9BlockTitleFontSizePx}px`, lineHeight: 1.15 }}
+                                >
+                                  iFarm
+                                </div>
+                                <p
+                                  className="mt-3 text-slate-200/90"
+                                  style={{ fontSize: `${slide9BodyFontSizePx}px`, lineHeight: slide9BodyLineHeight }}
+                                >
+                                  Компания разрабатывает софт для автоматизации гидропонных ферм, но не занимается их
+                                  производством. Их приложение анализирует данные и дает команды человеку, что не
+                                  является полной автоматизацией.
+                                </p>
+                              </div>
+                            </div>
+                          </div>
                         </div>
                       </div>
                     </article>
