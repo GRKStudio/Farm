@@ -328,7 +328,7 @@ const computeSlide8Sizing = (screenWidth: number): Slide8Sizing => {
       cardTitleFontSizePx: 22,
       cardTextFontSizePx: 16,
       imageHeightPx: 200,
-      cardMinHeightPx: 280,
+      cardMinHeightPx: 320,
       scrollHintPx: 90,
     };
   }
@@ -343,7 +343,7 @@ const computeSlide8Sizing = (screenWidth: number): Slide8Sizing => {
       cardTitleFontSizePx: 18,
       cardTextFontSizePx: 14,
       imageHeightPx: 180,
-      cardMinHeightPx: 240,
+      cardMinHeightPx: 280,
       scrollHintPx: 70,
     };
   }
@@ -357,7 +357,7 @@ const computeSlide8Sizing = (screenWidth: number): Slide8Sizing => {
     cardTitleFontSizePx: 16,
     cardTextFontSizePx: 12,
     imageHeightPx: 150,
-    cardMinHeightPx: 200,
+    cardMinHeightPx: 240,
     scrollHintPx: 55,
   };
 };
@@ -920,13 +920,24 @@ export default function PresentationPage() {
     target.scrollTop = 0;
     let attempts = 0;
     const maxAttempts = 10;
+    let downTimer: number | undefined;
+    let upTimer: number | undefined;
+    let finalizeTimer: number | undefined;
     const tryScroll = () => {
       const current = slide8ScrollRef.current;
       if (!current) return;
       const offset = Math.min(slide8ScrollHintPx, current.scrollHeight - current.clientHeight);
       if (offset > 0) {
         slide8AutoScrolledRef.current = true;
-        current.scrollTo({ top: offset, behavior: "smooth" });
+        downTimer = window.setTimeout(() => {
+          current.scrollTo({ top: offset, behavior: "smooth" });
+          upTimer = window.setTimeout(() => {
+            current.scrollTo({ top: 0, behavior: "smooth" });
+            finalizeTimer = window.setTimeout(() => {
+              current.scrollTop = 0;
+            }, 700);
+          }, 1200);
+        }, 160);
         return;
       }
       attempts += 1;
@@ -936,6 +947,11 @@ export default function PresentationPage() {
     };
 
     window.setTimeout(tryScroll, 120);
+    return () => {
+      if (downTimer) window.clearTimeout(downTimer);
+      if (upTimer) window.clearTimeout(upTimer);
+      if (finalizeTimer) window.clearTimeout(finalizeTimer);
+    };
   }, [slide8ScrollHintPx, slideIndex]);
 
 	  useEffect(() => {
