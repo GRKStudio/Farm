@@ -583,9 +583,9 @@ const computeSlide11Sizing = (screenWidth: number): Slide11Sizing => {
       titleFontSizePx: 64,
       introFontSizePx: 22,
       blockGapPx: 28,
-      tableFontSizePx: 20,
-      tableHeaderFontSizePx: 22,
-      tableRowGapPx: 10,
+      tableFontSizePx: 24,
+      tableHeaderFontSizePx: 26,
+      tableRowGapPx: 12,
       summaryFontSizePx: 24,
       panelWidthPercent: 42,
       panelPaddingPx: 32,
@@ -601,9 +601,9 @@ const computeSlide11Sizing = (screenWidth: number): Slide11Sizing => {
       titleFontSizePx: 52,
       introFontSizePx: 18,
       blockGapPx: 22,
-      tableFontSizePx: 16,
-      tableHeaderFontSizePx: 18,
-      tableRowGapPx: 8,
+      tableFontSizePx: 19,
+      tableHeaderFontSizePx: 22,
+      tableRowGapPx: 10,
       summaryFontSizePx: 20,
       panelWidthPercent: 40,
       panelPaddingPx: 24,
@@ -618,9 +618,9 @@ const computeSlide11Sizing = (screenWidth: number): Slide11Sizing => {
     titleFontSizePx: 34,
     introFontSizePx: 14,
     blockGapPx: 18,
-    tableFontSizePx: 12,
-    tableHeaderFontSizePx: 14,
-    tableRowGapPx: 6,
+    tableFontSizePx: 14,
+    tableHeaderFontSizePx: 17,
+    tableRowGapPx: 8,
     summaryFontSizePx: 16,
     panelWidthPercent: 44,
     panelPaddingPx: 18,
@@ -2446,58 +2446,60 @@ export default function PresentationPage() {
                         }}
                         aria-hidden={!slide11PanelOpen}
                       >
-                        <div className="flex h-full flex-col">
-                          <div className="text-slate-100/90" style={{ fontSize: `${slide11PanelTitleFontSizePx}px` }}>
-                            Дополнительная схема заработка
-                          </div>
-                          <div
-                            className="mt-2 text-slate-100"
-                            style={{ fontSize: `${slide11PanelPriceFontSizePx}px`, fontWeight: 600 }}
-                          >
-                            Подписка: &quot;EcoPlus&quot; — 199р/м
-                          </div>
-                          <div className="mt-5 flex flex-col gap-4 text-slate-200/90">
-                            {[
-                              {
-                                icon: Infinity,
-                                text: "Неограниченный* доступ к Planta-Chat",
-                              },
-                              {
-                                icon: Sparkles,
-                                text: "Продвинутое размышление Planta-Chat",
-                              },
-                              {
-                                icon: MessageCircle,
-                                text: "Персональные рекомендации каждый день",
-                              },
-                              {
-                                icon: LineChart,
-                                text: "Прогноз роста для ваших растений",
-                              },
-                              {
-                                icon: ShieldCheck,
-                                text: "Анализ растений и рисков заболеваний",
-                              },
-                              {
-                                icon: Layers,
-                                text: "Подключение до 5 ферм на аккаунт",
-                              },
-                            ].map((item) => (
-                              <div key={item.text} className="flex items-start gap-3">
-                                <div
-                                  className="flex items-center justify-center rounded-full border border-white/10 bg-white/5"
-                                  style={{
-                                    width: `${slide11PanelIconSizePx * 2}px`,
-                                    height: `${slide11PanelIconSizePx * 2}px`,
-                                  }}
-                                >
-                                  <item.icon size={slide11PanelIconSizePx} className="text-slate-100/90" strokeWidth={1.6} />
+                        <div className="flex h-full flex-col items-center justify-center text-center">
+                          <div className="flex w-full max-w-[min(460px,90%)] flex-col items-center">
+                            <div className="text-slate-100/90" style={{ fontSize: `${slide11PanelTitleFontSizePx}px` }}>
+                              Дополнительная схема заработка
+                            </div>
+                            <div
+                              className="mt-2 text-slate-100"
+                              style={{ fontSize: `${slide11PanelPriceFontSizePx}px`, fontWeight: 600 }}
+                            >
+                              Подписка: &quot;EcoPlus&quot; — 199р/м
+                            </div>
+                            <div className="mt-5 flex w-full flex-col gap-4 text-left text-slate-200/90">
+                              {[
+                                {
+                                  icon: Infinity,
+                                  text: "Неограниченный* доступ к Planta-Chat",
+                                },
+                                {
+                                  icon: Sparkles,
+                                  text: "Продвинутое размышление Planta-Chat",
+                                },
+                                {
+                                  icon: MessageCircle,
+                                  text: "Персональные рекомендации каждый день",
+                                },
+                                {
+                                  icon: LineChart,
+                                  text: "Прогноз роста для ваших растений",
+                                },
+                                {
+                                  icon: ShieldCheck,
+                                  text: "Анализ растений и рисков заболеваний",
+                                },
+                                {
+                                  icon: Layers,
+                                  text: "Подключение до 5 ферм на аккаунт",
+                                },
+                              ].map((item) => (
+                                <div key={item.text} className="flex items-start gap-3">
+                                  <div
+                                    className="flex items-center justify-center rounded-full border border-white/10 bg-white/5"
+                                    style={{
+                                      width: `${slide11PanelIconSizePx * 2}px`,
+                                      height: `${slide11PanelIconSizePx * 2}px`,
+                                    }}
+                                  >
+                                    <item.icon size={slide11PanelIconSizePx} className="text-slate-100/90" strokeWidth={1.6} />
+                                  </div>
+                                  <div style={{ fontSize: `${slide11PanelItemFontSizePx}px`, lineHeight: 1.35 }}>
+                                    {item.text}
+                                  </div>
                                 </div>
-                                <div style={{ fontSize: `${slide11PanelItemFontSizePx}px`, lineHeight: 1.35 }}>
-                                  {item.text}
-                                </div>
-                              </div>
-                            ))}
+                              ))}
+                            </div>
                           </div>
                         </div>
                       </aside>
