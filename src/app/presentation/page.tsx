@@ -543,6 +543,7 @@ export default function PresentationPage() {
   const [slide8Sizing, setSlide8Sizing] = useState<Slide8Sizing>(() => computeSlide8Sizing(1280));
   const [slide6Sizing, setSlide6Sizing] = useState<Slide6Sizing>(() => computeSlide6Sizing(1280));
   const [slideInfoSizing, setSlideInfoSizing] = useState<SlideInfoSizing>(() => computeSlideInfoSizing(1280));
+  const [slide8ScrollHeightPx, setSlide8ScrollHeightPx] = useState(0);
 
   const slideFrameRef = useRef<HTMLDivElement | null>(null);
   const logoMeasureRef = useRef<HTMLSpanElement | null>(null);
@@ -910,6 +911,29 @@ export default function PresentationPage() {
   }, [isStarted]);
 
   useEffect(() => {
+    if (slideIndex !== 7) return;
+    const updateHeight = () => {
+      const frame = slideFrameRef.current;
+      const scroll = slide8ScrollRef.current;
+      if (!frame || !scroll) return;
+      const frameRect = frame.getBoundingClientRect();
+      const scrollRect = scroll.getBoundingClientRect();
+      const safeBottom = 12;
+      const maxHeight = Math.max(0, frameRect.bottom - scrollRect.top - safeBottom);
+      if (maxHeight > 0) {
+        setSlide8ScrollHeightPx(maxHeight);
+      }
+    };
+
+    const raf = window.requestAnimationFrame(updateHeight);
+    window.addEventListener("resize", updateHeight);
+    return () => {
+      window.cancelAnimationFrame(raf);
+      window.removeEventListener("resize", updateHeight);
+    };
+  }, [slideIndex]);
+
+  useEffect(() => {
     if (slideIndex !== 7) {
       slide8AutoScrolledRef.current = false;
       return;
@@ -936,7 +960,7 @@ export default function PresentationPage() {
     };
 
     window.setTimeout(tryScroll, 120);
-  }, [slide8ScrollHintPx, slideIndex]);
+  }, [slide8ScrollHintPx, slideIndex, slide8ScrollHeightPx]);
 
 	  useEffect(() => {
 	    if (!isStarted) return;
@@ -1819,6 +1843,7 @@ export default function PresentationPage() {
                           className="mt-[clamp(1.5rem,3vw,3.5rem)] flex-1 min-h-0"
                           ref={slide8ScrollRef}
                           style={{
+                            height: slide8ScrollHeightPx ? `${slide8ScrollHeightPx}px` : "auto",
                             overflowY: "auto",
                             paddingRight: "6px",
                           }}
