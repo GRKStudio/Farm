@@ -8,7 +8,7 @@ import { Canvas } from "@react-three/fiber";
 import { Bounds, Clone, OrbitControls, useGLTF } from "@react-three/drei";
 import ChromaGrid from "@/components/ChromaGrid";
 import { MagicBentoCard, MagicBentoSpotlight } from "@/components/MagicBento";
-import { Bot, Globe, SlidersHorizontal } from "lucide-react";
+import { Bot, Globe, Infinity, Layers, LineChart, MessageCircle, ShieldCheck, SlidersHorizontal, Sparkles } from "lucide-react";
 import codcLogoPng from "./photo_2025-12-12_17-04-36.png";
 import quantLogoPng from "./quantLogo.png";
 import test1Png from "./test1.png";
@@ -139,6 +139,22 @@ type Slide10Sizing = {
   headingFontSizePx: number;
   bodyFontSizePx: number;
   bodyLineHeight: number;
+};
+
+type Slide11Sizing = {
+  titleFontSizePx: number;
+  introFontSizePx: number;
+  blockGapPx: number;
+  tableFontSizePx: number;
+  tableHeaderFontSizePx: number;
+  tableRowGapPx: number;
+  summaryFontSizePx: number;
+  panelWidthPercent: number;
+  panelPaddingPx: number;
+  panelTitleFontSizePx: number;
+  panelPriceFontSizePx: number;
+  panelItemFontSizePx: number;
+  panelIconSizePx: number;
 };
 
 const computeTeamSlideSizing = (screenWidth: number): TeamSlideSizing => {
@@ -561,6 +577,60 @@ const computeSlide10Sizing = (screenWidth: number): Slide10Sizing => {
   };
 };
 
+const computeSlide11Sizing = (screenWidth: number): Slide11Sizing => {
+  if (screenWidth >= 2440) {
+    return {
+      titleFontSizePx: 64,
+      introFontSizePx: 22,
+      blockGapPx: 28,
+      tableFontSizePx: 20,
+      tableHeaderFontSizePx: 22,
+      tableRowGapPx: 10,
+      summaryFontSizePx: 24,
+      panelWidthPercent: 42,
+      panelPaddingPx: 32,
+      panelTitleFontSizePx: 26,
+      panelPriceFontSizePx: 30,
+      panelItemFontSizePx: 18,
+      panelIconSizePx: 24,
+    };
+  }
+
+  if (screenWidth >= 1920) {
+    return {
+      titleFontSizePx: 52,
+      introFontSizePx: 18,
+      blockGapPx: 22,
+      tableFontSizePx: 16,
+      tableHeaderFontSizePx: 18,
+      tableRowGapPx: 8,
+      summaryFontSizePx: 20,
+      panelWidthPercent: 40,
+      panelPaddingPx: 24,
+      panelTitleFontSizePx: 22,
+      panelPriceFontSizePx: 24,
+      panelItemFontSizePx: 14,
+      panelIconSizePx: 20,
+    };
+  }
+
+  return {
+    titleFontSizePx: 34,
+    introFontSizePx: 14,
+    blockGapPx: 18,
+    tableFontSizePx: 12,
+    tableHeaderFontSizePx: 14,
+    tableRowGapPx: 6,
+    summaryFontSizePx: 16,
+    panelWidthPercent: 44,
+    panelPaddingPx: 18,
+    panelTitleFontSizePx: 18,
+    panelPriceFontSizePx: 20,
+    panelItemFontSizePx: 12,
+    panelIconSizePx: 16,
+  };
+};
+
 const FARM_MODEL_URL = "/presentation/farm.glb";
 
 const FarmModel = ({
@@ -642,6 +712,7 @@ export default function PresentationPage() {
   const [slideInfoSizing, setSlideInfoSizing] = useState<SlideInfoSizing>(() => computeSlideInfoSizing(1280));
   const [slide9Sizing, setSlide9Sizing] = useState<Slide9Sizing>(() => computeSlide9Sizing(1280));
   const [slide10Sizing, setSlide10Sizing] = useState<Slide10Sizing>(() => computeSlide10Sizing(1280));
+  const [slide11Sizing, setSlide11Sizing] = useState<Slide11Sizing>(() => computeSlide11Sizing(1280));
 
   const slideFrameRef = useRef<HTMLDivElement | null>(null);
   const logoMeasureRef = useRef<HTMLSpanElement | null>(null);
@@ -768,11 +839,21 @@ export default function PresentationPage() {
           "Чат-бот с рекомендациями по выращиванию",
         ],
       },
+      {
+        title: "Себестоимость и прибыль",
+        subtitle: "Экономика проекта",
+        bullets: [
+          "Стоимость комплекта — 1890р",
+          "Рекомендованная цена — 7000р",
+          "Маржа — около 5000р",
+        ],
+      },
     ],
     [],
   );
 
   const [slideIndex, setSlideIndex] = useState(0);
+  const [slide11PanelOpen, setSlide11PanelOpen] = useState(false);
 
   const goPrev = useCallback(() => {
     if (!isStarted) return;
@@ -781,8 +862,12 @@ export default function PresentationPage() {
 
   const goNext = useCallback(() => {
     if (!isStarted) return;
+    if (slideIndex === 10 && !slide11PanelOpen) {
+      setSlide11PanelOpen(true);
+      return;
+    }
     setSlideIndex((current) => Math.min(slides.length - 1, current + 1));
-  }, [isStarted, slides.length]);
+  }, [isStarted, slide11PanelOpen, slideIndex, slides.length]);
 
   const startPresentation = useCallback(() => {
     setLogoVisible(true);
@@ -827,6 +912,7 @@ export default function PresentationPage() {
       setSlideInfoSizing(computeSlideInfoSizing(screenWidth));
       setSlide9Sizing(computeSlide9Sizing(screenWidth));
       setSlide10Sizing(computeSlide10Sizing(screenWidth));
+      setSlide11Sizing(computeSlide11Sizing(screenWidth));
       setMonitorUnsupported(!isSupported(screenWidth, screenHeight));
     };
 
@@ -966,8 +1052,28 @@ export default function PresentationPage() {
     bodyLineHeight: slide10BodyLineHeight,
   } = slide10Sizing;
 
+  const {
+    titleFontSizePx: slide11TitleFontSizePx,
+    introFontSizePx: slide11IntroFontSizePx,
+    blockGapPx: slide11BlockGapPx,
+    tableFontSizePx: slide11TableFontSizePx,
+    tableHeaderFontSizePx: slide11TableHeaderFontSizePx,
+    tableRowGapPx: slide11TableRowGapPx,
+    summaryFontSizePx: slide11SummaryFontSizePx,
+    panelWidthPercent: slide11PanelWidthPercent,
+    panelPaddingPx: slide11PanelPaddingPx,
+    panelTitleFontSizePx: slide11PanelTitleFontSizePx,
+    panelPriceFontSizePx: slide11PanelPriceFontSizePx,
+    panelItemFontSizePx: slide11PanelItemFontSizePx,
+    panelIconSizePx: slide11PanelIconSizePx,
+  } = slide11Sizing;
+
   useEffect(() => {
     setBrandPinned(slideIndex > 1);
+  }, [slideIndex]);
+
+  useEffect(() => {
+    if (slideIndex !== 10) setSlide11PanelOpen(false);
   }, [slideIndex]);
 
   useEffect(() => {
@@ -995,6 +1101,7 @@ export default function PresentationPage() {
     if (!isStarted) return;
 
     setSlideIndex(0);
+    setSlide11PanelOpen(false);
     setLogoVisible(true);
     setTaglineText("");
     setIntroShifted(false);
@@ -2080,11 +2187,11 @@ export default function PresentationPage() {
                           style={{ gap: `${slide9GapPx}px` }}
                         >
                           <div
-                            className="flex flex-1 flex-col overflow-hidden border border-white/10 bg-white/5"
-                            style={{ borderRadius: `${slide9BlockRadiusPx}px` }}
+                            className="grid flex-1 overflow-hidden border border-white/10 bg-white/5"
+                            style={{ borderRadius: `${slide9BlockRadiusPx}px`, gridTemplateRows: "1fr 1fr" }}
                           >
                             <div
-                              className="flex flex-1 flex-col"
+                              className="flex flex-col min-h-0"
                               style={{ padding: `${slide9BlockPaddingPx}px`, gap: "0.5rem" }}
                             >
                               <div
@@ -2102,7 +2209,7 @@ export default function PresentationPage() {
                                 но не для автономного управления.
                               </p>
                             </div>
-                            <div className="flex-1">
+                            <div className="min-h-0">
                               <img
                                 src="/presentation/left.jpg"
                                 alt=""
@@ -2223,6 +2330,177 @@ export default function PresentationPage() {
                           ))}
                         </div>
                       </div>
+                    </article>
+                  );
+                }
+
+                if (index === 10) {
+                  return (
+                    <article
+                      key="costs-slide"
+                      className="relative flex h-full w-full shrink-0 flex-col min-h-0 px-[clamp(1.25rem,3.2vw,4.5rem)] py-[clamp(1.25rem,2.6vw,3.5rem)]"
+                    >
+                      <div className="mx-auto flex h-full w-full max-w-[min(1700px,96%)] flex-1 flex-col min-h-0">
+                        <h2
+                          className="font-semibold tracking-tight text-slate-100"
+                          style={{ fontSize: `${slide11TitleFontSizePx}px`, lineHeight: 1.05 }}
+                        >
+                          Себестоимость и прибыль
+                        </h2>
+                        <p
+                          className="mt-[clamp(0.8rem,1.4vw,1.6rem)] text-slate-200/80"
+                          style={{ fontSize: `${slide11IntroFontSizePx}px`, lineHeight: 1.4 }}
+                        >
+                          Ключевое преимущество — полный доступ ИИ к управлению фермой и анализ изображений для оценки
+                          состояния растений.
+                        </p>
+
+                        <div className="mt-[clamp(1.2rem,2.4vw,2.8rem)] flex flex-1 min-h-0">
+                          <div className="flex max-w-[min(920px,60%)] flex-1 flex-col" style={{ gap: `${slide11BlockGapPx}px` }}>
+                            <div className="text-slate-100/90" style={{ fontSize: `${slide11IntroFontSizePx}px` }}>
+                              Ферма состоит из следующих компонентов:
+                            </div>
+                            <div className="rounded-[clamp(18px,1.8vw,28px)] border border-white/10 bg-white/5 p-4">
+                              <div
+                                className="grid grid-cols-[1.2fr_0.8fr_0.6fr] text-slate-100"
+                                style={{ fontSize: `${slide11TableHeaderFontSizePx}px`, fontWeight: 600 }}
+                              >
+                                <div>Компонент</div>
+                                <div>Кол-во</div>
+                                <div>Цена</div>
+                              </div>
+                              <div
+                                className="mt-3 grid gap-2 text-slate-200/90"
+                                style={{ fontSize: `${slide11TableFontSizePx}px`, rowGap: `${slide11TableRowGapPx}px` }}
+                              >
+                                <div className="grid grid-cols-[1.2fr_0.8fr_0.6fr]">
+                                  <div>Фанера</div>
+                                  <div>1 шт (1500x1500)</div>
+                                  <div>25р</div>
+                                </div>
+                                <div className="grid grid-cols-[1.2fr_0.8fr_0.6fr]">
+                                  <div>Проводка</div>
+                                  <div>2 метра (3мм)</div>
+                                  <div>20x2р</div>
+                                </div>
+                                <div className="grid grid-cols-[1.2fr_0.8fr_0.6fr]">
+                                  <div>Орг-стекло</div>
+                                  <div>1 шт (1500x1500)</div>
+                                  <div>75р</div>
+                                </div>
+                                <div className="grid grid-cols-[1.2fr_0.8fr_0.6fr]">
+                                  <div>Контроллер</div>
+                                  <div>1 шт (esp32-plus)</div>
+                                  <div>250р</div>
+                                </div>
+                                <div className="grid grid-cols-[1.2fr_0.8fr_0.6fr]">
+                                  <div>Датчики и реле</div>
+                                  <div>≈15 шт</div>
+                                  <div>30x15р</div>
+                                </div>
+                                <div className="grid grid-cols-[1.2fr_0.8fr_0.6fr]">
+                                  <div>PLA-пластик</div>
+                                  <div>500г</div>
+                                  <div>0.3x500р</div>
+                                </div>
+                                <div className="grid grid-cols-[1.2fr_0.8fr_0.6fr]">
+                                  <div>Крепеж</div>
+                                  <div>25 шт</div>
+                                  <div>6x25р</div>
+                                </div>
+                                <div className="grid grid-cols-[1.2fr_0.8fr_0.6fr]">
+                                  <div>Рабочая сила</div>
+                                  <div>3 часа</div>
+                                  <div>250x3р</div>
+                                </div>
+                                <div className="mt-2 grid grid-cols-[1.2fr_0.8fr_0.6fr] font-semibold text-slate-100">
+                                  <div>Итого</div>
+                                  <div />
+                                  <div>1890р</div>
+                                </div>
+                              </div>
+                            </div>
+
+                            <div
+                              className="text-slate-100"
+                              style={{ fontSize: `${slide11SummaryFontSizePx}px`, lineHeight: 1.35 }}
+                            >
+                              Рекомендованная цена продажи — <span className="font-semibold">7000р</span>
+                              <br />
+                              Маржа — <span className="font-semibold">≈ +5000р</span> с продажи.
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+
+                      <aside
+                        className="absolute bottom-0 top-0 border-l border-white/10 bg-[#0b1220]/95"
+                        style={{
+                          right: 0,
+                          width: `${slide11PanelWidthPercent}%`,
+                          transform: slide11PanelOpen ? "translateX(0)" : "translateX(100%)",
+                          transition: "transform 420ms ease",
+                          padding: `${slide11PanelPaddingPx}px`,
+                          boxShadow: "0 18px 50px rgba(0,0,0,0.45)",
+                          pointerEvents: slide11PanelOpen ? "auto" : "none",
+                        }}
+                        aria-hidden={!slide11PanelOpen}
+                      >
+                        <div className="flex h-full flex-col">
+                          <div className="text-slate-100/90" style={{ fontSize: `${slide11PanelTitleFontSizePx}px` }}>
+                            Дополнительная схема заработка
+                          </div>
+                          <div
+                            className="mt-2 text-slate-100"
+                            style={{ fontSize: `${slide11PanelPriceFontSizePx}px`, fontWeight: 600 }}
+                          >
+                            Подписка: &quot;EcoPlus&quot; — 199р/м
+                          </div>
+                          <div className="mt-5 flex flex-col gap-4 text-slate-200/90">
+                            {[
+                              {
+                                icon: Infinity,
+                                text: "Неограниченный* доступ к Planta-Chat",
+                              },
+                              {
+                                icon: Sparkles,
+                                text: "Продвинутое размышление Planta-Chat",
+                              },
+                              {
+                                icon: MessageCircle,
+                                text: "Персональные рекомендации каждый день",
+                              },
+                              {
+                                icon: LineChart,
+                                text: "Прогноз роста для ваших растений",
+                              },
+                              {
+                                icon: ShieldCheck,
+                                text: "Анализ растений и рисков заболеваний",
+                              },
+                              {
+                                icon: Layers,
+                                text: "Подключение до 5 ферм на аккаунт",
+                              },
+                            ].map((item) => (
+                              <div key={item.text} className="flex items-start gap-3">
+                                <div
+                                  className="flex items-center justify-center rounded-full border border-white/10 bg-white/5"
+                                  style={{
+                                    width: `${slide11PanelIconSizePx * 2}px`,
+                                    height: `${slide11PanelIconSizePx * 2}px`,
+                                  }}
+                                >
+                                  <item.icon size={slide11PanelIconSizePx} className="text-slate-100/90" strokeWidth={1.6} />
+                                </div>
+                                <div style={{ fontSize: `${slide11PanelItemFontSizePx}px`, lineHeight: 1.35 }}>
+                                  {item.text}
+                                </div>
+                              </div>
+                            ))}
+                          </div>
+                        </div>
+                      </aside>
                     </article>
                   );
                 }
