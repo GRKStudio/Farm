@@ -543,7 +543,6 @@ export default function PresentationPage() {
   const [slide8Sizing, setSlide8Sizing] = useState<Slide8Sizing>(() => computeSlide8Sizing(1280));
   const [slide6Sizing, setSlide6Sizing] = useState<Slide6Sizing>(() => computeSlide6Sizing(1280));
   const [slideInfoSizing, setSlideInfoSizing] = useState<SlideInfoSizing>(() => computeSlideInfoSizing(1280));
-  const [slide8ScrollHeightPx, setSlide8ScrollHeightPx] = useState(0);
 
   const slideFrameRef = useRef<HTMLDivElement | null>(null);
   const logoMeasureRef = useRef<HTMLSpanElement | null>(null);
@@ -557,7 +556,6 @@ export default function PresentationPage() {
   const slide3BentoRef = useRef<HTMLDivElement | null>(null);
   const slide4BentoRef = useRef<HTMLDivElement | null>(null);
   const slide5BentoRef = useRef<HTMLDivElement | null>(null);
-  const slide8HeaderRef = useRef<HTMLHeadingElement | null>(null);
   const slide8ScrollRef = useRef<HTMLDivElement | null>(null);
   const slide8AutoScrolledRef = useRef(false);
 
@@ -912,36 +910,6 @@ export default function PresentationPage() {
   }, [isStarted]);
 
   useEffect(() => {
-    if (slideIndex !== 7) return;
-    const frame = slideFrameRef.current;
-    const scroll = slide8ScrollRef.current;
-    if (!frame || !scroll) return;
-    const safeBottom = 12;
-
-    const updateHeight = () => {
-      const frameRect = frame.getBoundingClientRect();
-      const scrollRect = scroll.getBoundingClientRect();
-      const topOffset = Math.max(0, scrollRect.top - frameRect.top);
-      const maxHeight = Math.max(0, frameRect.height - topOffset - safeBottom);
-      if (maxHeight > 0) {
-        setSlide8ScrollHeightPx(maxHeight);
-      }
-    };
-
-    const raf = window.requestAnimationFrame(updateHeight);
-    const observer = new ResizeObserver(updateHeight);
-    observer.observe(frame);
-    observer.observe(scroll);
-    if (slide8HeaderRef.current) observer.observe(slide8HeaderRef.current);
-    window.addEventListener("resize", updateHeight);
-    return () => {
-      window.cancelAnimationFrame(raf);
-      observer.disconnect();
-      window.removeEventListener("resize", updateHeight);
-    };
-  }, [slideIndex]);
-
-  useEffect(() => {
     if (slideIndex !== 7) {
       slide8AutoScrolledRef.current = false;
       return;
@@ -968,7 +936,7 @@ export default function PresentationPage() {
     };
 
     window.setTimeout(tryScroll, 120);
-  }, [slide8ScrollHintPx, slideIndex, slide8ScrollHeightPx]);
+  }, [slide8ScrollHintPx, slideIndex]);
 
 	  useEffect(() => {
 	    if (!isStarted) return;
@@ -1841,7 +1809,6 @@ export default function PresentationPage() {
                     >
                       <div className="mx-auto flex w-full max-w-[min(1600px,96%)] flex-1 flex-col">
                         <h2
-                          ref={slide8HeaderRef}
                           className="font-semibold tracking-tight text-slate-100"
                           style={{ fontSize: `${slide8TitleFontSizePx}px`, lineHeight: 1.05 }}
                         >
@@ -1852,7 +1819,6 @@ export default function PresentationPage() {
                           className="mt-[clamp(1.5rem,3vw,3.5rem)] flex-1 min-h-0"
                           ref={slide8ScrollRef}
                           style={{
-                            height: slide8ScrollHeightPx ? `${slide8ScrollHeightPx}px` : "100%",
                             overflowY: "auto",
                             overscrollBehavior: "contain",
                             paddingRight: "6px",
