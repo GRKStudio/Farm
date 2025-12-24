@@ -7,12 +7,14 @@ import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from "rea
 import { Canvas } from "@react-three/fiber";
 import { Bounds, Clone, OrbitControls, useGLTF } from "@react-three/drei";
 import ChromaGrid from "@/components/ChromaGrid";
+import FuzzyText from "@/components/FuzzyText";
 import { MagicBentoCard, MagicBentoSpotlight } from "@/components/MagicBento";
 import { Bot, Globe, Infinity, Layers, LineChart, MessageCircle, ShieldCheck, SlidersHorizontal, Sparkles } from "lucide-react";
 import codcLogoPng from "./photo_2025-12-12_17-04-36.png";
 import quantLogoPng from "./quantLogo.png";
 import test1Png from "./test1.png";
 import test2Png from "./test2.png";
+import "./animations.css";
 
 const INTRO_LINE_FONT_SIZE = "clamp(20px, 4vmin, 64px)";
 const MONITOR_WARNING_STORAGE_KEY = "presentation_monitor_warning_dismissed_v1";
@@ -155,6 +157,17 @@ type Slide11Sizing = {
   panelPriceFontSizePx: number;
   panelItemFontSizePx: number;
   panelIconSizePx: number;
+};
+
+type Slide12Sizing = {
+  titleFontSizePx: number;
+  cardGapPx: number;
+  cardRadiusPx: number;
+  cardPaddingX: number;
+  cardPaddingY: number;
+  cardTitleFontSizePx: number;
+  bodyFontSizePx: number;
+  bodyLineHeight: number;
 };
 
 const computeTeamSlideSizing = (screenWidth: number): TeamSlideSizing => {
@@ -631,6 +644,45 @@ const computeSlide11Sizing = (screenWidth: number): Slide11Sizing => {
   };
 };
 
+const computeSlide12Sizing = (screenWidth: number): Slide12Sizing => {
+  if (screenWidth >= 2440) {
+    return {
+      titleFontSizePx: 64,
+      cardGapPx: 26,
+      cardRadiusPx: 32,
+      cardPaddingX: 34,
+      cardPaddingY: 28,
+      cardTitleFontSizePx: 30,
+      bodyFontSizePx: 18,
+      bodyLineHeight: 1.5,
+    };
+  }
+
+  if (screenWidth >= 1920) {
+    return {
+      titleFontSizePx: 52,
+      cardGapPx: 22,
+      cardRadiusPx: 28,
+      cardPaddingX: 28,
+      cardPaddingY: 24,
+      cardTitleFontSizePx: 24,
+      bodyFontSizePx: 15,
+      bodyLineHeight: 1.45,
+    };
+  }
+
+  return {
+    titleFontSizePx: 34,
+    cardGapPx: 16,
+    cardRadiusPx: 22,
+    cardPaddingX: 20,
+    cardPaddingY: 18,
+    cardTitleFontSizePx: 18,
+    bodyFontSizePx: 12,
+    bodyLineHeight: 1.4,
+  };
+};
+
 const FARM_MODEL_URL = "/presentation/farm.glb";
 
 const FarmModel = ({
@@ -651,6 +703,8 @@ const ModelCard = ({
   radiusPx,
   scale,
   rotation,
+  autoRotate = false,
+  autoRotateSpeed = 0.8,
 }: {
   label: string;
   heightPx: number;
@@ -658,6 +712,8 @@ const ModelCard = ({
   radiusPx: number;
   scale: number;
   rotation?: [number, number, number];
+  autoRotate?: boolean;
+  autoRotateSpeed?: number;
 }) => (
   <div
     className="flex flex-col border border-white/10 bg-white/5"
@@ -682,7 +738,7 @@ const ModelCard = ({
             <FarmModel scale={scale} rotation={rotation} />
           </Bounds>
         </Suspense>
-        <OrbitControls enablePan={false} enableZoom={false} />
+        <OrbitControls enablePan={false} enableZoom={false} autoRotate={autoRotate} autoRotateSpeed={autoRotateSpeed} />
       </Canvas>
     </div>
   </div>
@@ -713,6 +769,9 @@ export default function PresentationPage() {
   const [slide9Sizing, setSlide9Sizing] = useState<Slide9Sizing>(() => computeSlide9Sizing(1280));
   const [slide10Sizing, setSlide10Sizing] = useState<Slide10Sizing>(() => computeSlide10Sizing(1280));
   const [slide11Sizing, setSlide11Sizing] = useState<Slide11Sizing>(() => computeSlide11Sizing(1280));
+  const [slide12Sizing, setSlide12Sizing] = useState<Slide12Sizing>(() => computeSlide12Sizing(1280));
+  const [slide6AutoRotate, setSlide6AutoRotate] = useState(false);
+  const [slide8HintVisible, setSlide8HintVisible] = useState(true);
 
   const slideFrameRef = useRef<HTMLDivElement | null>(null);
   const logoMeasureRef = useRef<HTMLSpanElement | null>(null);
@@ -728,6 +787,7 @@ export default function PresentationPage() {
   const slide5BentoRef = useRef<HTMLDivElement | null>(null);
   const slide8ScrollRef = useRef<HTMLDivElement | null>(null);
   const slide8AutoScrolledRef = useRef(false);
+  const slide6RotateTimerRef = useRef<number | null>(null);
 
   const introTaglineFinal = "- код изменяющий будущее";
 
@@ -848,6 +908,11 @@ export default function PresentationPage() {
           "Маржа — около 5000р",
         ],
       },
+      {
+        title: "SWOT анализ",
+        subtitle: "Сильные и слабые стороны",
+        bullets: ["Сильные стороны", "Слабые стороны", "Возможности", "Угрозы"],
+      },
     ],
     [],
   );
@@ -913,6 +978,7 @@ export default function PresentationPage() {
       setSlide9Sizing(computeSlide9Sizing(screenWidth));
       setSlide10Sizing(computeSlide10Sizing(screenWidth));
       setSlide11Sizing(computeSlide11Sizing(screenWidth));
+      setSlide12Sizing(computeSlide12Sizing(screenWidth));
       setMonitorUnsupported(!isSupported(screenWidth, screenHeight));
     };
 
@@ -1068,8 +1134,46 @@ export default function PresentationPage() {
     panelIconSizePx: slide11PanelIconSizePx,
   } = slide11Sizing;
 
+  const {
+    titleFontSizePx: slide12TitleFontSizePx,
+    cardGapPx: slide12CardGapPx,
+    cardRadiusPx: slide12CardRadiusPx,
+    cardPaddingX: slide12CardPaddingX,
+    cardPaddingY: slide12CardPaddingY,
+    cardTitleFontSizePx: slide12CardTitleFontSizePx,
+    bodyFontSizePx: slide12BodyFontSizePx,
+    bodyLineHeight: slide12BodyLineHeight,
+  } = slide12Sizing;
+
   useEffect(() => {
     setBrandPinned(slideIndex > 1);
+  }, [slideIndex]);
+
+  useEffect(() => {
+    if (slideIndex !== 5) {
+      setSlide6AutoRotate(false);
+      if (slide6RotateTimerRef.current) {
+        window.clearTimeout(slide6RotateTimerRef.current);
+        slide6RotateTimerRef.current = null;
+      }
+      return;
+    }
+
+    setSlide6AutoRotate(true);
+    if (slide6RotateTimerRef.current) {
+      window.clearTimeout(slide6RotateTimerRef.current);
+    }
+    slide6RotateTimerRef.current = window.setTimeout(() => {
+      setSlide6AutoRotate(false);
+      slide6RotateTimerRef.current = null;
+    }, 2800);
+
+    return () => {
+      if (slide6RotateTimerRef.current) {
+        window.clearTimeout(slide6RotateTimerRef.current);
+        slide6RotateTimerRef.current = null;
+      }
+    };
   }, [slideIndex]);
 
   useEffect(() => {
@@ -1200,6 +1304,30 @@ export default function PresentationPage() {
       if (finalizeTimer) window.clearTimeout(finalizeTimer);
     };
   }, [slide8ScrollHintPx, slideIndex]);
+
+  useEffect(() => {
+    if (slideIndex !== 7) {
+      setSlide8HintVisible(true);
+      return;
+    }
+
+    setSlide8HintVisible(true);
+    const target = slide8ScrollRef.current;
+    if (!target) return;
+    const handleScroll = () => {
+      if (target.scrollTop > 8) {
+        setSlide8HintVisible(false);
+      }
+    };
+
+    target.addEventListener("scroll", handleScroll, { passive: true });
+    const timer = window.setTimeout(() => setSlide8HintVisible(false), 2400);
+
+    return () => {
+      target.removeEventListener("scroll", handleScroll);
+      window.clearTimeout(timer);
+    };
+  }, [slideIndex]);
 
 	  useEffect(() => {
 	    if (!isStarted) return;
@@ -1397,14 +1525,16 @@ export default function PresentationPage() {
               style={{ transform: `translateX(-${slideIndex * 100}%)` }}
             >
               {slides.map((slide, index) => {
+                const isActiveSlide = slideIndex === index && (isStarted || index === 0);
+                const slideActiveClass = isActiveSlide ? " slide-animate" : "";
                 if (index === 0) {
                   return (
                     <article
                       key={`${slide.title}-${index}`}
-                      className="relative flex h-full w-full shrink-0 flex-col items-center justify-center px-[clamp(1.25rem,3.2vw,4.5rem)] py-[clamp(1.25rem,2.6vw,3.5rem)]"
+                      className={`relative flex h-full w-full shrink-0 flex-col items-center justify-center px-[clamp(1.25rem,3.2vw,4.5rem)] py-[clamp(1.25rem,2.6vw,3.5rem)]${slideActiveClass}`}
                     >
                       <div
-                        className="absolute inset-0"
+                        className="absolute inset-0 float-slow"
                         style={{
                           background:
                             "radial-gradient(circle at 30% 35%, rgba(45, 212, 191, 0.25), transparent 55%), radial-gradient(circle at 70% 55%, rgba(56, 189, 248, 0.20), transparent 60%)",
@@ -1412,7 +1542,7 @@ export default function PresentationPage() {
                       />
 
                       {!isStarted && (
-                        <div className="absolute left-1/2 top-6 z-20 w-[min(92%,980px)] -translate-x-1/2">
+                        <div className="fade-up absolute left-1/2 top-6 z-20 w-[min(92%,980px)] -translate-x-1/2">
                           <div className="flex items-center justify-between gap-4 rounded-full border border-white/10 bg-black/35 px-5 py-3 text-sm text-slate-100/90 backdrop-blur">
                             <span className="font-semibold">
                               Нажмите на презентацию, чтобы запустить
@@ -1453,7 +1583,23 @@ export default function PresentationPage() {
                           {introTaglineFinal}_
 	                        </span>
 
-                        <div className="max-w-[min(1200px,92%)] text-center text-slate-200/70" style={{ fontSize: "clamp(0.95rem, 1.25vw, 1.25rem)" }}>
+                        <div className="flex flex-col items-center gap-3 text-center text-slate-100/90">
+                          <span className="sr-only">{slide.title}</span>
+                          <FuzzyText fontSize="clamp(2.4rem, 7vw, 5.6rem)" fontWeight={800} enableHover={false} baseIntensity={0.16}>
+                            {slide.title}
+                          </FuzzyText>
+                          <div
+                            className="fade-up text-slate-200/85"
+                            style={{ fontSize: "clamp(1rem, 1.4vw, 1.5rem)", animationDelay: "120ms" }}
+                          >
+                            {slide.subtitle}
+                          </div>
+                        </div>
+
+                        <div
+                          className="fade-up max-w-[min(1200px,92%)] text-center text-slate-200/70"
+                          style={{ fontSize: "clamp(0.95rem, 1.25vw, 1.25rem)", animationDelay: "240ms" }}
+                        >
                           {isStarted ? "" : "Готово к запуску"}
                         </div>
                       </div>
@@ -1465,7 +1611,7 @@ export default function PresentationPage() {
                   return (
                     <article
                       key="team-slide"
-                      className="relative flex h-full w-full shrink-0 flex-col px-[clamp(1.25rem,3.2vw,4.5rem)] py-[clamp(1.25rem,2.6vw,3.5rem)]"
+                      className={`relative flex h-full w-full shrink-0 flex-col px-[clamp(1.25rem,3.2vw,4.5rem)] py-[clamp(1.25rem,2.6vw,3.5rem)]${slideActiveClass}`}
                     >
                       <div
                         className="absolute left-1/2 top-1/2 flex w-[min(92%,1100px)] -translate-x-1/2 -translate-y-1/2 flex-col items-center text-center"
@@ -1474,33 +1620,41 @@ export default function PresentationPage() {
                         <img
                           src={quantLogoPng.src}
                           alt=""
+                          className="fade-up"
                           style={{
                             width: `${quantLogoWidthPx}px`,
                             height: "auto",
                             objectFit: "contain",
                             display: "block",
                             filter: "drop-shadow(0 20px 70px rgba(0,0,0,0.4))",
+                            animationDelay: "80ms",
                           }}
                         />
 
                         <div
-                          className="font-semibold tracking-tight text-slate-100"
+                          className="fade-up font-semibold tracking-tight text-slate-100"
                           style={{ marginTop: `${line1MarginTopPx}px`, fontSize: `${line1FontSizePx}px`, lineHeight: 1.1 }}
                         >
                           Команда &quot;КодСи&quot;
                         </div>
                         <div
-                          className="font-medium text-slate-200/90"
-                          style={{ marginTop: `${line2MarginTopPx}px`, fontSize: `${line2FontSizePx}px`, lineHeight: 1.2 }}
+                          className="fade-up font-medium text-slate-200/90"
+                          style={{
+                            marginTop: `${line2MarginTopPx}px`,
+                            fontSize: `${line2FontSizePx}px`,
+                            lineHeight: 1.2,
+                            animationDelay: "140ms",
+                          }}
                         >
                           Направление &quot;Изобретение&quot;
                         </div>
                         <div
-                          className="text-slate-200/75"
+                          className="fade-up text-slate-200/75"
                           style={{
                             marginTop: `${lineProjectMarginTopPx}px`,
                             fontSize: `${lineProjectFontSizePx}px`,
                             lineHeight: 1.3,
+                            animationDelay: "200ms",
                           }}
                         >
                           Проект: &quot;СИТИ ферма с автоматическим контролем ИИ&quot;
@@ -1508,11 +1662,12 @@ export default function PresentationPage() {
                       </div>
 
                       <div
-                        className="absolute inset-x-0 text-center text-slate-200/75"
+                        className="fade-up absolute inset-x-0 text-center text-slate-200/75"
                         style={{
                           bottom: `${memberNameMarginTopPx}px`,
                           fontSize: `${line3FontSizePx}px`,
                           lineHeight: 1.3,
+                          animationDelay: "260ms",
                         }}
                       >
                         Разработано и создано в &quot;ОЦТТУ РО Кванториум&quot;
@@ -1530,24 +1685,42 @@ export default function PresentationPage() {
                       >
                         <div className="flex w-full items-start justify-between" style={{ gap: `${photosGapPx}px` }}>
                           <div className="flex flex-col items-center">
-                            <img
-                              src={test1Png.src}
-                              alt=""
+                            <MagicBentoCard
+                              as="div"
+                              className="magic-bento-card card--border-glow fade-up"
+                              enableTilt={true}
+                              enableMagnetism={true}
+                              clickEffect={false}
                               style={{
                                 width: `${memberPhotoSizePx}px`,
                                 height: `${memberPhotoSizePx}px`,
-                                objectFit: "cover",
                                 borderRadius: `${memberPhotoRadiusPx}px`,
                                 boxShadow: "0 18px 65px rgba(0,0,0,0.45)",
                                 border: "1px solid rgba(255,255,255,0.10)",
+                                background: "rgba(255,255,255,0.02)",
+                                padding: 0,
+                                animationDelay: "240ms",
                               }}
-                            />
+                            >
+                              <img
+                                src={test1Png.src}
+                                alt=""
+                                style={{
+                                  width: "100%",
+                                  height: "100%",
+                                  objectFit: "cover",
+                                  borderRadius: `${memberPhotoRadiusPx}px`,
+                                  display: "block",
+                                }}
+                              />
+                            </MagicBentoCard>
                             <div
-                              className="font-semibold text-slate-100/90"
+                              className="fade-up font-semibold text-slate-100/90"
                               style={{
                                 marginTop: `${memberNameMarginTopPx}px`,
                                 fontSize: `${memberNameFontSizePx}px`,
                                 lineHeight: 1.15,
+                                animationDelay: "320ms",
                               }}
                             >
                               Ващенко София
@@ -1555,24 +1728,42 @@ export default function PresentationPage() {
                           </div>
 
                           <div className="flex flex-col items-center">
-                            <img
-                              src={test2Png.src}
-                              alt=""
+                            <MagicBentoCard
+                              as="div"
+                              className="magic-bento-card card--border-glow fade-up"
+                              enableTilt={true}
+                              enableMagnetism={true}
+                              clickEffect={false}
                               style={{
                                 width: `${memberPhotoSizePx}px`,
                                 height: `${memberPhotoSizePx}px`,
-                                objectFit: "cover",
                                 borderRadius: `${memberPhotoRadiusPx}px`,
                                 boxShadow: "0 18px 65px rgba(0,0,0,0.45)",
                                 border: "1px solid rgba(255,255,255,0.10)",
+                                background: "rgba(255,255,255,0.02)",
+                                padding: 0,
+                                animationDelay: "260ms",
                               }}
-                            />
+                            >
+                              <img
+                                src={test2Png.src}
+                                alt=""
+                                style={{
+                                  width: "100%",
+                                  height: "100%",
+                                  objectFit: "cover",
+                                  borderRadius: `${memberPhotoRadiusPx}px`,
+                                  display: "block",
+                                }}
+                              />
+                            </MagicBentoCard>
                             <div
-                              className="font-semibold text-slate-100/90"
+                              className="fade-up font-semibold text-slate-100/90"
                               style={{
                                 marginTop: `${memberNameMarginTopPx}px`,
                                 fontSize: `${memberNameFontSizePx}px`,
                                 lineHeight: 1.15,
+                                animationDelay: "340ms",
                               }}
                             >
                               Мельников Николай
@@ -1588,7 +1779,7 @@ export default function PresentationPage() {
                   return (
                     <article
                       key="goals-problems-slide"
-                      className="relative flex h-full w-full shrink-0 flex-col px-[clamp(1.25rem,3.2vw,4.5rem)] py-[clamp(1.25rem,2.6vw,3.5rem)]"
+                      className={`relative flex h-full w-full shrink-0 flex-col px-[clamp(1.25rem,3.2vw,4.5rem)] py-[clamp(1.25rem,2.6vw,3.5rem)]${slideActiveClass}`}
                     >
                       <div className="flex w-full flex-1 flex-col" style={{ paddingBottom: `${footerReservePx}px` }}>
                         <h2
@@ -1607,7 +1798,7 @@ export default function PresentationPage() {
                           >
                             <MagicBentoCard
                               as="article"
-                              className="magic-bento-card card--border-glow"
+                              className="magic-bento-card card--border-glow fade-up"
                               enableTilt={false}
                               enableMagnetism={false}
                               clickEffect={true}
@@ -1616,6 +1807,7 @@ export default function PresentationPage() {
                               padding: `${cardPaddingY}px ${cardPaddingX}px`,
                               border: "1px solid rgba(255,255,255,0.12)",
                               background: "rgba(255,255,255,0.05)",
+                              animationDelay: "60ms",
                             }}
                           >
                             <h3
@@ -1634,15 +1826,21 @@ export default function PresentationPage() {
                                 rowGap: `${listItemGapPx}px`,
                               }}
                             >
-                              <li>Ограниченность пространства в черте города</li>
-                              <li>Требование постоянного контроля за экзотическими растениями</li>
-                              <li>Невозможность регулирования освещения/температуры</li>
+                              <li className="reveal-stagger" style={{ animationDelay: "120ms" }}>
+                                Ограниченность пространства в черте города
+                              </li>
+                              <li className="reveal-stagger" style={{ animationDelay: "180ms" }}>
+                                Требование постоянного контроля за экзотическими растениями
+                              </li>
+                              <li className="reveal-stagger" style={{ animationDelay: "240ms" }}>
+                                Невозможность регулирования освещения/температуры
+                              </li>
                             </ul>
                           </MagicBentoCard>
 
                             <MagicBentoCard
                               as="article"
-                              className="magic-bento-card card--border-glow"
+                              className="magic-bento-card card--border-glow fade-up"
                               enableTilt={false}
                               enableMagnetism={false}
                               clickEffect={true}
@@ -1651,6 +1849,7 @@ export default function PresentationPage() {
                                 padding: `${cardPaddingY}px ${cardPaddingX}px`,
                                 border: "1px solid rgba(255,255,255,0.12)",
                                 background: "rgba(255,255,255,0.05)",
+                                animationDelay: "140ms",
                               }}
                             >
                             <h3
@@ -1669,9 +1868,15 @@ export default function PresentationPage() {
                                 rowGap: `${listItemGapPx}px`,
                               }}
                             >
-                              <li>Сделать ферму компактной</li>
-                              <li>Максимально переложить на ИИ контроль за растениями</li>
-                              <li>Изолировать растения от внешних условий</li>
+                              <li className="reveal-stagger" style={{ animationDelay: "160ms" }}>
+                                Сделать ферму компактной
+                              </li>
+                              <li className="reveal-stagger" style={{ animationDelay: "220ms" }}>
+                                Максимально переложить на ИИ контроль за растениями
+                              </li>
+                              <li className="reveal-stagger" style={{ animationDelay: "280ms" }}>
+                                Изолировать растения от внешних условий
+                              </li>
                             </ul>
                             </MagicBentoCard>
                           </div>
@@ -1693,7 +1898,7 @@ export default function PresentationPage() {
                   return (
                     <article
                       key="tasks-slide"
-                      className="relative flex h-full w-full shrink-0 flex-col px-[clamp(1.25rem,3.2vw,4.5rem)] py-[clamp(1.25rem,2.6vw,3.5rem)]"
+                      className={`relative flex h-full w-full shrink-0 flex-col px-[clamp(1.25rem,3.2vw,4.5rem)] py-[clamp(1.25rem,2.6vw,3.5rem)]${slideActiveClass}`}
                     >
                       <div className="mx-auto flex w-full max-w-[min(1500px,92%)] flex-1 flex-col">
                         <h2
@@ -1727,11 +1932,11 @@ export default function PresentationPage() {
                                 id: "04",
                                 text: "Адаптировать искусственный интеллект под задачи фермы.",
                               },
-                            ].map((task) => (
+                            ].map((task, index) => (
                               <MagicBentoCard
                                 key={task.id}
                                 as="article"
-                                className="magic-bento-card card--border-glow"
+                                className="magic-bento-card card--border-glow fade-up"
                                 enableTilt={false}
                                 enableMagnetism={false}
                                 clickEffect={true}
@@ -1741,6 +1946,7 @@ export default function PresentationPage() {
                                   border: "1px solid rgba(255,255,255,0.12)",
                                   background: "rgba(255,255,255,0.05)",
                                   minHeight: "unset",
+                                  animationDelay: `${80 + index * 90}ms`,
                                 }}
                               >
                                 <div
@@ -1777,7 +1983,7 @@ export default function PresentationPage() {
                   return (
                     <article
                       key="advantages-slide"
-                      className="relative flex h-full w-full shrink-0 flex-col px-[clamp(1.25rem,3.2vw,4.5rem)] py-[clamp(1.25rem,2.6vw,3.5rem)]"
+                      className={`relative flex h-full w-full shrink-0 flex-col px-[clamp(1.25rem,3.2vw,4.5rem)] py-[clamp(1.25rem,2.6vw,3.5rem)]${slideActiveClass}`}
                     >
                       <div className="mx-auto flex w-full max-w-[min(1500px,92%)] flex-1 flex-col">
                         <h2
@@ -1819,11 +2025,11 @@ export default function PresentationPage() {
                                 title: "Ремонтопригодность",
                                 text: "Используются только легкозаменяемые микросхемы для легкой починки и улучшения.",
                               },
-                            ].map((item) => (
+                            ].map((item, index) => (
                               <MagicBentoCard
                                 key={item.title}
                                 as="article"
-                                className="magic-bento-card card--border-glow"
+                                className="magic-bento-card card--border-glow pulse-border"
                                 enableTilt={false}
                                 enableMagnetism={false}
                                 clickEffect={true}
@@ -1833,6 +2039,7 @@ export default function PresentationPage() {
                                   border: "1px solid rgba(255,255,255,0.12)",
                                   background: "rgba(255,255,255,0.05)",
                                   minHeight: "unset",
+                                  animationDelay: `${index * 0.7}s`,
                                 }}
                               >
                                 <h3
@@ -1867,7 +2074,7 @@ export default function PresentationPage() {
                   return (
                     <article
                       key="system-slide"
-                      className="relative flex h-full w-full shrink-0 flex-col px-[clamp(1.25rem,3.2vw,4.5rem)] py-[clamp(1.25rem,2.6vw,3.5rem)]"
+                      className={`relative flex h-full w-full shrink-0 flex-col px-[clamp(1.25rem,3.2vw,4.5rem)] py-[clamp(1.25rem,2.6vw,3.5rem)]${slideActiveClass}`}
                     >
                       <div className="mx-auto flex w-full max-w-[min(1600px,96%)] flex-1 flex-col min-h-0">
                         <h2
@@ -1959,6 +2166,8 @@ export default function PresentationPage() {
                               radiusPx={slide6CardRadiusPx}
                               scale={modelScale}
                               rotation={[0, 0.35, 0]}
+                              autoRotate={slide6AutoRotate}
+                              autoRotateSpeed={0.9}
                             />
                           </div>
                         </div>
@@ -1971,7 +2180,7 @@ export default function PresentationPage() {
                   return (
                     <article
                       key="technologies-slide"
-                      className="relative flex h-full w-full shrink-0 flex-col px-[clamp(1.25rem,3.2vw,4.5rem)] py-[clamp(1.25rem,2.6vw,3.5rem)]"
+                      className={`relative flex h-full w-full shrink-0 flex-col px-[clamp(1.25rem,3.2vw,4.5rem)] py-[clamp(1.25rem,2.6vw,3.5rem)]${slideActiveClass}`}
                     >
                       <div className="mx-auto flex w-full max-w-[min(1600px,96%)] flex-1 flex-col">
                         <h2
@@ -1986,10 +2195,11 @@ export default function PresentationPage() {
                           style={{ gap: `${slideInfoGridGapPx}px` }}
                         >
                           <div
-                            className="border border-white/10 bg-white/5"
+                            className="fade-up border border-white/10 bg-white/5"
                             style={{
                               borderRadius: `${slideInfoCardRadiusPx}px`,
                               padding: `${slideInfoCardPaddingY}px ${slideInfoCardPaddingX}px`,
+                              animationDelay: "80ms",
                             }}
                           >
                             <h3
@@ -1999,8 +2209,12 @@ export default function PresentationPage() {
                               Платформа и передача данных
                             </h3>
                             <p
-                              className="mt-[clamp(0.6rem,1.1vw,1.2rem)] text-slate-200/90"
-                              style={{ fontSize: `${slideInfoBodyFontSizePx}px`, lineHeight: slideInfoBodyLineHeight }}
+                              className="fade-up mt-[clamp(0.6rem,1.1vw,1.2rem)] text-slate-200/90"
+                              style={{
+                                fontSize: `${slideInfoBodyFontSizePx}px`,
+                                lineHeight: slideInfoBodyLineHeight,
+                                animationDelay: "160ms",
+                              }}
                             >
                               БУИ агрегирует информацию с датчиков и камеры и отправляет её по Wi-Fi на сайт. Веб-часть
                               размещена на Vercel и построена на Next.js. Система хранит историю измерений и позволяет
@@ -2016,17 +2230,24 @@ export default function PresentationPage() {
                                 rowGap: `${slideInfoItemGapPx}px`,
                               }}
                             >
-                              <li>Панель мониторинга с графиками и журналом событий.</li>
-                              <li>REST-интерфейс для обмена данными и командами.</li>
-                              <li>Уведомления о выходе параметров за пределы.</li>
+                              <li className="reveal-stagger" style={{ animationDelay: "220ms" }}>
+                                Панель мониторинга с графиками и журналом событий.
+                              </li>
+                              <li className="reveal-stagger" style={{ animationDelay: "280ms" }}>
+                                REST-интерфейс для обмена данными и командами.
+                              </li>
+                              <li className="reveal-stagger" style={{ animationDelay: "340ms" }}>
+                                Уведомления о выходе параметров за пределы.
+                              </li>
                             </ul>
                           </div>
 
                           <div
-                            className="border border-white/10 bg-white/5"
+                            className="fade-up border border-white/10 bg-white/5"
                             style={{
                               borderRadius: `${slideInfoCardRadiusPx}px`,
                               padding: `${slideInfoCardPaddingY}px ${slideInfoCardPaddingX}px`,
+                              animationDelay: "140ms",
                             }}
                           >
                             <h3
@@ -2036,8 +2257,12 @@ export default function PresentationPage() {
                               Искусственный интеллект
                             </h3>
                             <p
-                              className="mt-[clamp(0.6rem,1.1vw,1.2rem)] text-slate-200/90"
-                              style={{ fontSize: `${slideInfoBodyFontSizePx}px`, lineHeight: slideInfoBodyLineHeight }}
+                              className="fade-up mt-[clamp(0.6rem,1.1vw,1.2rem)] text-slate-200/90"
+                              style={{
+                                fontSize: `${slideInfoBodyFontSizePx}px`,
+                                lineHeight: slideInfoBodyLineHeight,
+                                animationDelay: "200ms",
+                              }}
                             >
                               ИИ анализирует показания датчиков, фото и местоположение, рассчитывает оптимальные значения
                               влажности, температуры и освещения и отправляет команды обратно в БСР. Алгоритмы учитывают
@@ -2053,9 +2278,15 @@ export default function PresentationPage() {
                                 rowGap: `${slideInfoItemGapPx}px`,
                               }}
                             >
-                              <li>Режимы корректируются по фото и фактическим показателям.</li>
-                              <li>Сценарии управления можно обновлять дистанционно.</li>
-                              <li>ИИ подбирает оптимальные параметры без участия человека.</li>
+                              <li className="reveal-stagger" style={{ animationDelay: "260ms" }}>
+                                Режимы корректируются по фото и фактическим показателям.
+                              </li>
+                              <li className="reveal-stagger" style={{ animationDelay: "320ms" }}>
+                                Сценарии управления можно обновлять дистанционно.
+                              </li>
+                              <li className="reveal-stagger" style={{ animationDelay: "380ms" }}>
+                                ИИ подбирает оптимальные параметры без участия человека.
+                              </li>
                             </ul>
                           </div>
                         </div>
@@ -2068,7 +2299,7 @@ export default function PresentationPage() {
                   return (
                     <article
                       key="equipment-slide"
-                      className="relative flex h-full w-full shrink-0 flex-col min-h-0 px-[clamp(1.25rem,3.2vw,4.5rem)] py-[clamp(1.25rem,2.6vw,3.5rem)]"
+                      className={`relative flex h-full w-full shrink-0 flex-col min-h-0 px-[clamp(1.25rem,3.2vw,4.5rem)] py-[clamp(1.25rem,2.6vw,3.5rem)]${slideActiveClass}`}
                     >
                       <div className="mx-auto flex w-full max-w-[min(1600px,96%)] flex-1 flex-col min-h-0">
                         <h2
@@ -2087,6 +2318,8 @@ export default function PresentationPage() {
                             overscrollBehavior: "contain",
                             paddingRight: "6px",
                             scrollbarGutter: "stable",
+                            scrollSnapType: "y mandatory",
+                            scrollBehavior: "smooth",
                           }}
                         >
                           <ChromaGrid
@@ -2157,6 +2390,13 @@ export default function PresentationPage() {
                             bodyFontSizePx={slide8CardTextFontSizePx}
                           />
                         </div>
+                        {slide8HintVisible && (
+                          <div className="scroll-hint pointer-events-none absolute bottom-[clamp(1rem,2.2vw,2rem)] right-[clamp(1rem,2.2vw,2.5rem)]">
+                            <div className="flex items-center gap-2 rounded-full border border-white/10 bg-black/35 px-3 py-2 text-xs font-semibold uppercase tracking-wider text-slate-100/80 backdrop-blur">
+                              Листайте вниз <span className="text-slate-100">↓</span>
+                            </div>
+                          </div>
+                        )}
                       </div>
                     </article>
                   );
@@ -2166,18 +2406,18 @@ export default function PresentationPage() {
                   return (
                     <article
                       key="competitors-slide"
-                      className="relative flex h-full w-full shrink-0 flex-col min-h-0 px-[clamp(1.25rem,3.2vw,4.5rem)] py-[clamp(1.25rem,2.6vw,3.5rem)]"
+                      className={`relative flex h-full w-full shrink-0 flex-col min-h-0 px-[clamp(1.25rem,3.2vw,4.5rem)] py-[clamp(1.25rem,2.6vw,3.5rem)]${slideActiveClass}`}
                     >
                       <div className="mx-auto flex h-full w-full max-w-[min(1700px,96%)] flex-1 flex-col min-h-0">
                         <h2
-                          className="font-semibold tracking-tight text-slate-100"
+                          className="fade-up font-semibold tracking-tight text-slate-100"
                           style={{ fontSize: `${slide9TitleFontSizePx}px`, lineHeight: 1.05 }}
                         >
                           Конкуренты
                         </h2>
                         <p
-                          className="mt-[clamp(0.8rem,1.4vw,1.6rem)] text-slate-200/80"
-                          style={{ fontSize: `${slide9SubtitleFontSizePx}px`, lineHeight: 1.35 }}
+                          className="fade-up mt-[clamp(0.8rem,1.4vw,1.6rem)] text-slate-200/80"
+                          style={{ fontSize: `${slide9SubtitleFontSizePx}px`, lineHeight: 1.35, animationDelay: "120ms" }}
                         >
                           Главного конкурента нет — но есть два косвенных.
                         </p>
@@ -2187,8 +2427,12 @@ export default function PresentationPage() {
                           style={{ gap: `${slide9GapPx}px` }}
                         >
                           <div
-                            className="grid flex-1 overflow-hidden border border-white/10 bg-white/5"
-                            style={{ borderRadius: `${slide9BlockRadiusPx}px`, gridTemplateRows: "1fr 1fr" }}
+                            className="fade-up grid flex-1 overflow-hidden border border-white/10 bg-white/5"
+                            style={{
+                              borderRadius: `${slide9BlockRadiusPx}px`,
+                              gridTemplateRows: "1fr 1fr",
+                              animationDelay: "140ms",
+                            }}
                           >
                             <div
                               className="flex flex-col min-h-0"
@@ -2213,21 +2457,21 @@ export default function PresentationPage() {
                               <img
                                 src="/presentation/left.jpg"
                                 alt=""
-                                className="h-full w-full object-cover"
+                                className="parallax-image h-full w-full object-cover"
                               />
                             </div>
                           </div>
 
                           <div
-                            className="flex flex-1 overflow-hidden border border-white/10 bg-white/5"
-                            style={{ borderRadius: `${slide9BlockRadiusPx}px` }}
+                            className="fade-up flex flex-1 overflow-hidden border border-white/10 bg-white/5"
+                            style={{ borderRadius: `${slide9BlockRadiusPx}px`, animationDelay: "220ms" }}
                           >
                             <div className="flex flex-1 flex-col">
                               <div className="h-1/2 w-full">
                                 <img
                                   src="/presentation/right.jpg"
                                   alt=""
-                                  className="h-full w-full object-cover"
+                                  className="parallax-image h-full w-full object-cover"
                                 />
                               </div>
                               <div
@@ -2261,18 +2505,18 @@ export default function PresentationPage() {
                   return (
                     <article
                       key="advantages-key-slide"
-                      className="relative flex h-full w-full shrink-0 flex-col min-h-0 px-[clamp(1.25rem,3.2vw,4.5rem)] py-[clamp(1.25rem,2.6vw,3.5rem)]"
+                      className={`relative flex h-full w-full shrink-0 flex-col min-h-0 px-[clamp(1.25rem,3.2vw,4.5rem)] py-[clamp(1.25rem,2.6vw,3.5rem)]${slideActiveClass}`}
                     >
                       <div className="mx-auto flex w-full max-w-[min(1600px,92%)] flex-1 flex-col min-h-0">
                         <h2
-                          className="font-semibold tracking-tight text-slate-100"
+                          className="fade-up font-semibold tracking-tight text-slate-100"
                           style={{ fontSize: `${slide10TitleFontSizePx}px`, lineHeight: 1.05 }}
                         >
                           Ключевые преимущества
                         </h2>
                         <p
-                          className="mt-[clamp(0.8rem,1.4vw,1.6rem)] text-slate-200/80"
-                          style={{ fontSize: `${slide10IntroFontSizePx}px`, lineHeight: 1.4 }}
+                          className="fade-up mt-[clamp(0.8rem,1.4vw,1.6rem)] text-slate-200/80"
+                          style={{ fontSize: `${slide10IntroFontSizePx}px`, lineHeight: 1.4, animationDelay: "120ms" }}
                         >
                           Полный доступ ИИ к ферме и использование изображений для определения состояния растений.
                         </p>
@@ -2297,10 +2541,14 @@ export default function PresentationPage() {
                               text: "ИИ отвечает на вопросы о растениях и предлагает подходящие культуры для выращивания.",
                               icon: Bot,
                             },
-                          ].map((item) => (
-                            <div key={item.title} className="flex items-start gap-4">
+                          ].map((item, index) => (
+                            <div
+                              key={item.title}
+                              className="fade-up flex items-start gap-4"
+                              style={{ animationDelay: `${160 + index * 120}ms` }}
+                            >
                               <div
-                                className="flex items-center justify-center rounded-full border border-white/10 bg-white/5"
+                                className="pulse-ring flex items-center justify-center rounded-full border border-white/10 bg-white/5"
                                 style={{
                                   width: `${slide10IconSizePx * 2}px`,
                                   height: `${slide10IconSizePx * 2}px`,
@@ -2338,7 +2586,7 @@ export default function PresentationPage() {
                   return (
                     <article
                       key="costs-slide"
-                      className="relative flex h-full w-full shrink-0 flex-col min-h-0 px-[clamp(1.25rem,3.2vw,4.5rem)] py-[clamp(1.25rem,2.6vw,3.5rem)]"
+                      className={`relative flex h-full w-full shrink-0 flex-col min-h-0 px-[clamp(1.25rem,3.2vw,4.5rem)] py-[clamp(1.25rem,2.6vw,3.5rem)]${slideActiveClass}`}
                     >
                       <div className="mx-auto flex h-full w-full max-w-[min(1700px,96%)] flex-1 flex-col min-h-0">
                         <h2
@@ -2373,47 +2621,74 @@ export default function PresentationPage() {
                                 className="mt-3 grid gap-2 text-slate-200/90"
                                 style={{ fontSize: `${slide11TableFontSizePx}px`, rowGap: `${slide11TableRowGapPx}px` }}
                               >
-                                <div className="grid grid-cols-[1.2fr_0.8fr_0.6fr]">
+                                <div
+                                  className="row-sweep grid grid-cols-[1.2fr_0.8fr_0.6fr]"
+                                  style={{ "--row-delay": "120ms" } as React.CSSProperties}
+                                >
                                   <div>Фанера</div>
                                   <div>1 шт (1500x1500)</div>
                                   <div>25р</div>
                                 </div>
-                                <div className="grid grid-cols-[1.2fr_0.8fr_0.6fr]">
+                                <div
+                                  className="row-sweep grid grid-cols-[1.2fr_0.8fr_0.6fr]"
+                                  style={{ "--row-delay": "180ms" } as React.CSSProperties}
+                                >
                                   <div>Проводка</div>
                                   <div>2 метра (3мм)</div>
                                   <div>20x2р</div>
                                 </div>
-                                <div className="grid grid-cols-[1.2fr_0.8fr_0.6fr]">
+                                <div
+                                  className="row-sweep grid grid-cols-[1.2fr_0.8fr_0.6fr]"
+                                  style={{ "--row-delay": "240ms" } as React.CSSProperties}
+                                >
                                   <div>Орг-стекло</div>
                                   <div>1 шт (1500x1500)</div>
                                   <div>75р</div>
                                 </div>
-                                <div className="grid grid-cols-[1.2fr_0.8fr_0.6fr]">
+                                <div
+                                  className="row-sweep grid grid-cols-[1.2fr_0.8fr_0.6fr]"
+                                  style={{ "--row-delay": "300ms" } as React.CSSProperties}
+                                >
                                   <div>Контроллер</div>
                                   <div>1 шт (esp32-plus)</div>
                                   <div>250р</div>
                                 </div>
-                                <div className="grid grid-cols-[1.2fr_0.8fr_0.6fr]">
+                                <div
+                                  className="row-sweep grid grid-cols-[1.2fr_0.8fr_0.6fr]"
+                                  style={{ "--row-delay": "360ms" } as React.CSSProperties}
+                                >
                                   <div>Датчики и реле</div>
                                   <div>≈15 шт</div>
                                   <div>30x15р</div>
                                 </div>
-                                <div className="grid grid-cols-[1.2fr_0.8fr_0.6fr]">
+                                <div
+                                  className="row-sweep grid grid-cols-[1.2fr_0.8fr_0.6fr]"
+                                  style={{ "--row-delay": "420ms" } as React.CSSProperties}
+                                >
                                   <div>PLA-пластик</div>
                                   <div>500г</div>
                                   <div>0.3x500р</div>
                                 </div>
-                                <div className="grid grid-cols-[1.2fr_0.8fr_0.6fr]">
+                                <div
+                                  className="row-sweep grid grid-cols-[1.2fr_0.8fr_0.6fr]"
+                                  style={{ "--row-delay": "480ms" } as React.CSSProperties}
+                                >
                                   <div>Крепеж</div>
                                   <div>25 шт</div>
                                   <div>6x25р</div>
                                 </div>
-                                <div className="grid grid-cols-[1.2fr_0.8fr_0.6fr]">
+                                <div
+                                  className="row-sweep grid grid-cols-[1.2fr_0.8fr_0.6fr]"
+                                  style={{ "--row-delay": "540ms" } as React.CSSProperties}
+                                >
                                   <div>Рабочая сила</div>
                                   <div>3 часа</div>
                                   <div>250x3р</div>
                                 </div>
-                                <div className="mt-2 grid grid-cols-[1.2fr_0.8fr_0.6fr] font-semibold text-slate-100">
+                                <div
+                                  className="row-sweep mt-2 grid grid-cols-[1.2fr_0.8fr_0.6fr] font-semibold text-slate-100"
+                                  style={{ "--row-delay": "600ms" } as React.CSSProperties}
+                                >
                                   <div>Итого</div>
                                   <div />
                                   <div>1890р</div>
@@ -2483,8 +2758,12 @@ export default function PresentationPage() {
                                   icon: Layers,
                                   text: "Подключение до 5 ферм на аккаунт",
                                 },
-                              ].map((item) => (
-                                <div key={item.text} className="flex items-start gap-3">
+                              ].map((item, index) => (
+                                <div
+                                  key={item.text}
+                                  className="fade-up flex items-start gap-3"
+                                  style={{ animationDelay: `${120 + index * 90}ms` }}
+                                >
                                   <div
                                     className="flex items-center justify-center rounded-full border border-white/10 bg-white/5"
                                     style={{
@@ -2507,10 +2786,104 @@ export default function PresentationPage() {
                   );
                 }
 
+                if (index === 11) {
+                  const swotCards = [
+                    {
+                      title: "Сильные стороны",
+                      gradient: "linear-gradient(135deg, #0b2b57, #1bbfa4)",
+                      items: [
+                        "Автоматизация на уровне ИИ — управление по персонализированным данным, а не таймерам.",
+                        "Дешевизна — недорогие компоненты повышают доход и снижают затраты.",
+                        "Удобство — управление через сайт облегчает использование даже для пользователей с ограниченными возможностями.",
+                      ],
+                    },
+                    {
+                      title: "Слабые стороны",
+                      gradient: "linear-gradient(135deg, #0b2b57, #f08a35)",
+                      items: [
+                        "Зависимость от Wi-Fi — интернет нужен для стабильной связи и регулировки данных.",
+                        "Зависимость от ИИ — при остановке сервиса потребуется переоборудование.",
+                        "Ограничения ячеек — текущий размер не подходит для крупных растений.",
+                      ],
+                    },
+                    {
+                      title: "Возможности",
+                      gradient: "linear-gradient(135deg, #0b2b57, #0b0f1a)",
+                      items: [
+                        "Увеличение размеров — расширение ячеек снижает себестоимость на растение.",
+                        "Переход на ИИ — собственная модель будет специализироваться под задачи фермы.",
+                        "Создание экосистемы — свои устройства и сервисы повышают прибыль.",
+                      ],
+                    },
+                    {
+                      title: "Угрозы",
+                      gradient: "linear-gradient(135deg, #0b2b57, #7a3cff)",
+                      items: [
+                        "Аналоги — выход решения от крупной компании может переманить клиентов.",
+                        "Ошибки ИИ — неверные решения могут повредить растения и вызвать убытки.",
+                        "Повышение цен — рост стоимости компонентов увеличит себестоимость.",
+                      ],
+                    },
+                  ];
+
+                  return (
+                    <article
+                      key="swot-slide"
+                      className={`relative flex h-full w-full shrink-0 flex-col min-h-0 px-[clamp(1.25rem,3.2vw,4.5rem)] py-[clamp(1.25rem,2.6vw,3.5rem)]${slideActiveClass}`}
+                    >
+                      <div className="mx-auto flex h-full w-full max-w-[min(1700px,96%)] flex-1 flex-col min-h-0">
+                        <h2
+                          className="font-semibold tracking-tight text-slate-100"
+                          style={{ fontSize: `${slide12TitleFontSizePx}px`, lineHeight: 1.05 }}
+                        >
+                          SWOT анализ
+                        </h2>
+
+                        <div className="mt-[clamp(1.2rem,2.4vw,2.8rem)] flex flex-1 min-h-0">
+                          <div
+                            className="grid h-full w-full grid-cols-2 grid-rows-2"
+                            style={{ gap: `${slide12CardGapPx}px` }}
+                          >
+                            {swotCards.map((card, index) => (
+                              <div
+                                key={card.title}
+                                className="gradient-shift fade-up flex flex-col border border-white/10 text-slate-100 shadow-[0_18px_40px_rgba(0,0,0,0.35)]"
+                                style={{
+                                  borderRadius: `${slide12CardRadiusPx}px`,
+                                  padding: `${slide12CardPaddingY}px ${slide12CardPaddingX}px`,
+                                  background: card.gradient,
+                                  animationDelay: `${index * 120}ms`,
+                                }}
+                              >
+                                <div
+                                  className="font-semibold"
+                                  style={{ fontSize: `${slide12CardTitleFontSizePx}px`, lineHeight: 1.2 }}
+                                >
+                                  {card.title}
+                                </div>
+                                <ul
+                                  className="mt-3 list-disc text-slate-100/90"
+                                  style={{ paddingLeft: "1.15em", fontSize: `${slide12BodyFontSizePx}px`, lineHeight: slide12BodyLineHeight }}
+                                >
+                                  {card.items.map((item) => (
+                                    <li key={item} className="mt-2">
+                                      {item}
+                                    </li>
+                                  ))}
+                                </ul>
+                              </div>
+                            ))}
+                          </div>
+                        </div>
+                      </div>
+                    </article>
+                  );
+                }
+
                 return (
                   <article
                     key={`${slide.title}-${index}`}
-                    className="flex h-full w-full shrink-0 flex-col justify-center px-[clamp(1.25rem,3.2vw,4.5rem)] py-[clamp(1.25rem,2.6vw,3.5rem)]"
+                    className={`flex h-full w-full shrink-0 flex-col justify-center px-[clamp(1.25rem,3.2vw,4.5rem)] py-[clamp(1.25rem,2.6vw,3.5rem)]${slideActiveClass}`}
                   >
                     <div className="w-full" style={{ maxWidth: "min(1500px, 92%)" }}>
                       <h2

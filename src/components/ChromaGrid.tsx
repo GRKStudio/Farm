@@ -44,17 +44,19 @@ export default function ChromaGrid({
 }: ChromaGridProps) {
   return (
     <div className="chroma-grid" style={{ gap: `${gapPx}px`, gridTemplateColumns: `repeat(${columns}, minmax(0, 1fr))` }}>
-      {items.map((item) => {
+      {items.map((item, index) => {
         const style = {
           borderRadius: `${radiusPx}px`,
           minHeight: `${cardMinHeightPx}px`,
           "--chroma-image-height": `${imageHeightPx}px`,
+          scrollSnapAlign: "start",
+          animationDelay: `${index * 80}ms`,
         } as CSSProperties;
 
         return (
           <article
             key={item.title}
-            className="chroma-card"
+            className="chroma-card fade-up"
             style={style}
             onPointerMove={(event) => {
               const target = event.currentTarget;
