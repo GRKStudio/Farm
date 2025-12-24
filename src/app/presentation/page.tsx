@@ -705,21 +705,23 @@ const ModelCard = ({
   rotation,
   autoRotate = false,
   autoRotateSpeed = 0.8,
+  className,
 }: {
   label: string;
-  heightPx: number;
+  heightPx: number | string;
   labelFontSizePx: number;
   radiusPx: number;
   scale: number;
   rotation?: [number, number, number];
   autoRotate?: boolean;
   autoRotateSpeed?: number;
+  className?: string;
 }) => (
   <div
-    className="flex flex-col border border-white/10 bg-white/5"
+    className={`flex flex-col border border-white/10 bg-white/5 ${className ?? ""}`}
     style={{
       borderRadius: `${radiusPx}px`,
-      height: `${heightPx}px`,
+      height: typeof heightPx === "number" ? `${heightPx}px` : heightPx,
       overflow: "hidden",
     }}
   >
@@ -730,7 +732,13 @@ const ModelCard = ({
       {label}
     </div>
     <div className="relative flex-1">
-      <Canvas dpr={[1, 2]} frameloop="always" camera={{ position: [0, 0, 3.2], fov: 45 }}>
+      <Canvas
+        dpr={[1, 2]}
+        frameloop="always"
+        camera={{ position: [0, 0, 3.2], fov: 45 }}
+        style={{ width: "100%", height: "100%", touchAction: "none" }}
+        className="cursor-grab active:cursor-grabbing"
+      >
         <ambientLight intensity={0.7} />
         <directionalLight position={[3, 4, 5]} intensity={0.9} />
         <Suspense fallback={null}>
@@ -738,7 +746,13 @@ const ModelCard = ({
             <FarmModel scale={scale} rotation={rotation} />
           </Bounds>
         </Suspense>
-        <OrbitControls enablePan={false} enableZoom={false} autoRotate={autoRotate} autoRotateSpeed={autoRotateSpeed} />
+        <OrbitControls
+          enablePan={false}
+          enableZoom={false}
+          enableRotate={true}
+          autoRotate={autoRotate}
+          autoRotateSpeed={autoRotateSpeed}
+        />
       </Canvas>
     </div>
   </div>
@@ -2160,16 +2174,17 @@ export default function PresentationPage() {
                             </div>
                           </div>
 
-                          <div className="flex items-center justify-center">
+                          <div className="flex min-h-0">
                             <ModelCard
                               label="Визуализация БУИ и БСР"
-                              heightPx={modelCardHeightPx * 2 + slide6CardGapPx}
+                              heightPx="100%"
                               labelFontSizePx={modelLabelFontSizePx}
                               radiusPx={slide6CardRadiusPx}
                               scale={modelScale}
                               rotation={[0, 0.35, 0]}
                               autoRotate={slide6AutoRotate}
                               autoRotateSpeed={0.9}
+                              className="h-full w-full"
                             />
                           </div>
                         </div>
