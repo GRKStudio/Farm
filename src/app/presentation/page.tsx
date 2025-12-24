@@ -742,14 +742,17 @@ const ModelCard = ({
         <ambientLight intensity={0.7} />
         <directionalLight position={[3, 4, 5]} intensity={0.9} />
         <Suspense fallback={null}>
-          <Bounds fit clip observe margin={1.1}>
+          <Bounds fit clip margin={1.1}>
             <FarmModel scale={scale} rotation={rotation} />
           </Bounds>
         </Suspense>
         <OrbitControls
+          makeDefault
           enablePan={false}
           enableZoom={false}
           enableRotate={true}
+          enableDamping
+          dampingFactor={0.08}
           autoRotate={autoRotate}
           autoRotateSpeed={autoRotateSpeed}
         />
