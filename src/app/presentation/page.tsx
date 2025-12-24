@@ -1583,18 +1583,20 @@ export default function PresentationPage() {
                           {introTaglineFinal}_
 	                        </span>
 
-                        <div className="flex flex-col items-center gap-3 text-center text-slate-100/90">
-                          <span className="sr-only">{slide.title}</span>
-                          <FuzzyText fontSize="clamp(2.4rem, 7vw, 5.6rem)" fontWeight={800} enableHover={false} baseIntensity={0.16}>
-                            {slide.title}
-                          </FuzzyText>
-                          <div
-                            className="fade-up text-slate-200/85"
-                            style={{ fontSize: "clamp(1rem, 1.4vw, 1.5rem)", animationDelay: "120ms" }}
-                          >
-                            {slide.subtitle}
+                        {!isStarted && (
+                          <div className="flex flex-col items-center gap-3 text-center text-slate-100/90">
+                            <span className="sr-only">{slide.title}</span>
+                            <FuzzyText fontSize="clamp(2.4rem, 7vw, 5.6rem)" fontWeight={800} enableHover={false} baseIntensity={0.16}>
+                              {slide.title}
+                            </FuzzyText>
+                            <div
+                              className="fade-up text-slate-200/85"
+                              style={{ fontSize: "clamp(1rem, 1.4vw, 1.5rem)", animationDelay: "120ms" }}
+                            >
+                              {slide.subtitle}
+                            </div>
                           </div>
-                        </div>
+                        )}
 
                         <div
                           className="fade-up max-w-[min(1200px,92%)] text-center text-slate-200/70"
@@ -2713,13 +2715,15 @@ export default function PresentationPage() {
                         style={{
                           right: 0,
                           width: `${slide11PanelWidthPercent}%`,
-                          transform: slide11PanelOpen ? "translateX(0)" : "translateX(100%)",
-                          transition: "transform 420ms ease",
+                          transform: slide11PanelOpen && slideIndex === 10 ? "translateX(0)" : "translateX(100%)",
+                          transition: "transform 420ms ease, opacity 240ms ease",
                           padding: `${slide11PanelPaddingPx}px`,
                           boxShadow: "0 18px 50px rgba(0,0,0,0.45)",
-                          pointerEvents: slide11PanelOpen ? "auto" : "none",
+                          opacity: slide11PanelOpen && slideIndex === 10 ? 1 : 0,
+                          visibility: slide11PanelOpen && slideIndex === 10 ? "visible" : "hidden",
+                          pointerEvents: slide11PanelOpen && slideIndex === 10 ? "auto" : "none",
                         }}
-                        aria-hidden={!slide11PanelOpen}
+                        aria-hidden={!(slide11PanelOpen && slideIndex === 10)}
                       >
                         <div className="flex h-full flex-col items-center justify-center text-center">
                           <div className="flex w-full max-w-[min(460px,90%)] flex-col items-center">
