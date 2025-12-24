@@ -56,10 +56,14 @@
 
 .slide-animate .fade-up {
   animation: slideFadeUp 0.6s ease forwards;
+  opacity: 1;
+  transform: translateY(0);
 }
 
 .slide-animate .reveal-stagger {
   animation: slideFadeUp 0.55s ease forwards;
+  opacity: 1;
+  transform: translateY(0);
 }
 
 .slide-animate .float-slow {
