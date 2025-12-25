@@ -3201,7 +3201,7 @@ export default function PresentationPage() {
                             {[
                               {
                                 title: "GitLab сайта",
-                                url: "https://gitlab.com/a-farm/website",
+                                url: "https://gitlab.com/Gorkeder/farm",
                               },
                               {
                                 title: "GitLab фермы",
