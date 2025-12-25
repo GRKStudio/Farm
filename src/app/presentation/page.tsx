@@ -182,6 +182,15 @@ type Slide13Sizing = {
   bottomBodyFontSizePx: number;
 };
 
+type Slide14Sizing = {
+  titleFontSizePx: number;
+  subtitleFontSizePx: number;
+  gridGapPx: number;
+  cardRadiusPx: number;
+  cardPaddingPx: number;
+  qrSizePx: number;
+};
+
 const computeTeamSlideSizing = (screenWidth: number): TeamSlideSizing => {
   if (screenWidth >= 2560) {
     return {
@@ -737,6 +746,39 @@ const computeSlide13Sizing = (screenWidth: number): Slide13Sizing => {
   };
 };
 
+const computeSlide14Sizing = (screenWidth: number): Slide14Sizing => {
+  if (screenWidth >= 2440) {
+    return {
+      titleFontSizePx: 64,
+      subtitleFontSizePx: 24,
+      gridGapPx: 30,
+      cardRadiusPx: 30,
+      cardPaddingPx: 26,
+      qrSizePx: 220,
+    };
+  }
+
+  if (screenWidth >= 1920) {
+    return {
+      titleFontSizePx: 52,
+      subtitleFontSizePx: 20,
+      gridGapPx: 24,
+      cardRadiusPx: 24,
+      cardPaddingPx: 20,
+      qrSizePx: 180,
+    };
+  }
+
+  return {
+    titleFontSizePx: 36,
+    subtitleFontSizePx: 14,
+    gridGapPx: 16,
+    cardRadiusPx: 20,
+    cardPaddingPx: 16,
+    qrSizePx: 140,
+  };
+};
+
 const FARM_MODEL_URL = "/presentation/farm.glb";
 
 const FarmModel = ({
@@ -842,6 +884,7 @@ export default function PresentationPage() {
   const [slide11Sizing, setSlide11Sizing] = useState<Slide11Sizing>(() => computeSlide11Sizing(1280));
   const [slide12Sizing, setSlide12Sizing] = useState<Slide12Sizing>(() => computeSlide12Sizing(1280));
   const [slide13Sizing, setSlide13Sizing] = useState<Slide13Sizing>(() => computeSlide13Sizing(1280));
+  const [slide14Sizing, setSlide14Sizing] = useState<Slide14Sizing>(() => computeSlide14Sizing(1280));
   const [slide6AutoRotate, setSlide6AutoRotate] = useState(false);
   const [slide8HintVisible, setSlide8HintVisible] = useState(true);
 
@@ -990,6 +1033,11 @@ export default function PresentationPage() {
         subtitle: "Итоги проекта и ключевое отличие",
         bullets: [],
       },
+      {
+        title: "Спасибо за внимание",
+        subtitle: "GitLab проекта и кода",
+        bullets: [],
+      },
     ],
     [],
   );
@@ -1057,6 +1105,7 @@ export default function PresentationPage() {
       setSlide11Sizing(computeSlide11Sizing(screenWidth));
       setSlide12Sizing(computeSlide12Sizing(screenWidth));
       setSlide13Sizing(computeSlide13Sizing(screenWidth));
+      setSlide14Sizing(computeSlide14Sizing(screenWidth));
       setMonitorUnsupported(!isSupported(screenWidth, screenHeight));
     };
 
@@ -1234,6 +1283,15 @@ export default function PresentationPage() {
     bottomTitleFontSizePx: slide13BottomTitleFontSizePx,
     bottomBodyFontSizePx: slide13BottomBodyFontSizePx,
   } = slide13Sizing;
+
+  const {
+    titleFontSizePx: slide14TitleFontSizePx,
+    subtitleFontSizePx: slide14SubtitleFontSizePx,
+    gridGapPx: slide14GridGapPx,
+    cardRadiusPx: slide14CardRadiusPx,
+    cardPaddingPx: slide14CardPaddingPx,
+    qrSizePx: slide14QrSizePx,
+  } = slide14Sizing;
 
   useEffect(() => {
     setBrandPinned(slideIndex > 1);
