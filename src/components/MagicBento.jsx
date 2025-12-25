@@ -661,3 +661,4 @@ const MagicBento = ({
 };
 
 export default MagicBento;
+export { ParticleCard as MagicBentoCard, GlobalSpotlight as MagicBentoSpotlight };
