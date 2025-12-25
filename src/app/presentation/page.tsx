@@ -10,6 +10,7 @@ import ChromaGrid from "@/components/ChromaGrid";
 import FuzzyText from "@/components/FuzzyText";
 import { MagicBentoCard, MagicBentoSpotlight } from "@/components/MagicBento";
 import { Bot, Globe, Infinity, Layers, LineChart, MessageCircle, ShieldCheck, SlidersHorizontal, Sparkles } from "lucide-react";
+import QRCode from "react-qr-code";
 import codcLogoPng from "./photo_2025-12-12_17-04-36.png";
 import quantLogoPng from "./quantLogo.png";
 import test1Png from "./test1.png";
@@ -900,6 +901,7 @@ export default function PresentationPage() {
   const slide3BentoRef = useRef<HTMLDivElement | null>(null);
   const slide4BentoRef = useRef<HTMLDivElement | null>(null);
   const slide5BentoRef = useRef<HTMLDivElement | null>(null);
+  const slide14BentoRef = useRef<HTMLDivElement | null>(null);
   const slide8ScrollRef = useRef<HTMLDivElement | null>(null);
   const slide8AutoScrolledRef = useRef(false);
   const slide6RotateTimerRef = useRef<number | null>(null);
@@ -3140,6 +3142,152 @@ export default function PresentationPage() {
                             сейчас внедряется только в электронные сервисы — это легче и быстрее, из-за этого создание и
                             проектирование таких проектов особенно востребовано сейчас.
                           </p>
+                        </div>
+                      </div>
+                    </article>
+                  );
+                }
+
+                if (index === 13) {
+                  const slide14BackgroundItems = [
+                    {
+                      title: "A-Farm",
+                      image: "/presentation/plywood.jpg",
+                    },
+                    {
+                      title: "AI",
+                      image: "/presentation/pla.jpg",
+                    },
+                    {
+                      title: "Sensors",
+                      image: "/presentation/sensors.png",
+                    },
+                    {
+                      title: "Dashboard",
+                      image: "/presentation/esp32.jpg",
+                    },
+                    {
+                      title: "Automation",
+                      image: "/presentation/cnc.jpg",
+                    },
+                    {
+                      title: "Control",
+                      image: "/presentation/tools.jpg",
+                    },
+                  ];
+
+                  const slide14QrLabelFontSizePx = Math.max(12, slide14SubtitleFontSizePx - 2);
+
+                  return (
+                    <article
+                      key="final-slide"
+                      className={`relative flex h-full w-full shrink-0 flex-col min-h-0 px-[clamp(1.25rem,3.2vw,4.5rem)] py-[clamp(1.25rem,2.6vw,3.5rem)]${slideActiveClass}`}
+                    >
+                      <div className="pointer-events-none absolute inset-0 z-0 flex items-center justify-center opacity-25 blur-[1px]">
+                        <div className="w-[min(1400px,90%)]">
+                          <ChromaGrid
+                            items={slide14BackgroundItems}
+                            columns={3}
+                            gapPx={16}
+                            radiusPx={20}
+                            imageHeightPx={120}
+                            cardMinHeightPx={160}
+                            paddingX={14}
+                            paddingY={10}
+                            titleFontSizePx={12}
+                            bodyFontSizePx={10}
+                          />
+                        </div>
+                      </div>
+
+                      <div className="relative z-10 mx-auto flex h-full w-full max-w-[min(1200px,92%)] flex-1 flex-col items-center justify-center text-center">
+                        <MagicBentoSpotlight gridRef={slide14BentoRef} cardSelector=".magic-bento-card" />
+                        <div
+                          ref={slide14BentoRef}
+                          className="flex w-full flex-col items-center"
+                          style={{ gap: `${slide14GridGapPx}px` }}
+                        >
+                          <MagicBentoCard
+                            as="div"
+                            className="magic-bento-card card--border-glow fade-up"
+                            enableTilt={true}
+                            enableMagnetism={true}
+                            clickEffect={false}
+                            style={{
+                              width: "100%",
+                              borderRadius: `${slide14CardRadiusPx}px`,
+                              padding: `${slide14CardPaddingPx}px`,
+                              border: "1px solid rgba(255,255,255,0.12)",
+                              background: "rgba(8,12,22,0.85)",
+                              boxShadow: "0 18px 55px rgba(0,0,0,0.4)",
+                              animationDelay: "120ms",
+                            }}
+                          >
+                            <div
+                              className="font-semibold text-slate-100"
+                              style={{ fontSize: `${slide14TitleFontSizePx}px`, lineHeight: 1.05 }}
+                            >
+                              Спасибо за внимание
+                            </div>
+                            <div
+                              className="mt-3 text-slate-200/80"
+                              style={{ fontSize: `${slide14SubtitleFontSizePx}px`, lineHeight: 1.4 }}
+                            >
+                              Сканируйте QR для GitLab проекта и кода фермы
+                            </div>
+                          </MagicBentoCard>
+
+                          <div
+                            className="grid w-full"
+                            style={{ gap: `${slide14GridGapPx}px`, gridTemplateColumns: "repeat(2, minmax(0, 1fr))" }}
+                          >
+                            {[
+                              {
+                                title: "GitLab сайта",
+                                url: "https://gitlab.com/a-farm/website",
+                              },
+                              {
+                                title: "GitLab фермы",
+                                url: "https://gitlab.com/a-farm/farm-code",
+                              },
+                            ].map((qr, qrIndex) => (
+                              <MagicBentoCard
+                                key={qr.title}
+                                as="div"
+                                className="magic-bento-card card--border-glow reveal-stagger"
+                                enableTilt={false}
+                                enableMagnetism={false}
+                                clickEffect={false}
+                                style={{
+                                  borderRadius: `${slide14CardRadiusPx}px`,
+                                  padding: `${slide14CardPaddingPx}px`,
+                                  border: "1px solid rgba(255,255,255,0.12)",
+                                  background: "rgba(8,12,22,0.9)",
+                                  display: "flex",
+                                  flexDirection: "column",
+                                  alignItems: "center",
+                                  gap: "12px",
+                                  animationDelay: `${200 + qrIndex * 120}ms`,
+                                }}
+                              >
+                                <div
+                                  className="flex items-center justify-center bg-white"
+                                  style={{
+                                    padding: "12px",
+                                    borderRadius: `${Math.round(slide14CardRadiusPx * 0.6)}px`,
+                                  }}
+                                >
+                                  <QRCode value={qr.url} size={slide14QrSizePx} fgColor="#0f172a" bgColor="#ffffff" />
+                                </div>
+                                <div className="text-slate-100/90" style={{ fontSize: `${slide14QrLabelFontSizePx}px` }}>
+                                  {qr.title}
+                                </div>
+                                <div className="text-slate-200/60" style={{ fontSize: `${Math.max(11, slide14QrLabelFontSizePx - 3)}px` }}>
+                                  {qr.url.replace("https://", "")}
+                                </div>
+                              </MagicBentoCard>
+                            ))}
+                          </div>
                         </div>
                       </div>
                     </article>
