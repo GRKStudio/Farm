@@ -170,6 +170,18 @@ type Slide12Sizing = {
   bodyLineHeight: number;
 };
 
+type Slide13Sizing = {
+  titleFontSizePx: number;
+  bodyFontSizePx: number;
+  gridGapPx: number;
+  tileRadiusPx: number;
+  tilePaddingPx: number;
+  placeholderFontSizePx: number;
+  bottomPaddingPx: number;
+  bottomTitleFontSizePx: number;
+  bottomBodyFontSizePx: number;
+};
+
 const computeTeamSlideSizing = (screenWidth: number): TeamSlideSizing => {
   if (screenWidth >= 2560) {
     return {
@@ -683,6 +695,48 @@ const computeSlide12Sizing = (screenWidth: number): Slide12Sizing => {
   };
 };
 
+const computeSlide13Sizing = (screenWidth: number): Slide13Sizing => {
+  if (screenWidth >= 2440) {
+    return {
+      titleFontSizePx: 58,
+      bodyFontSizePx: 18,
+      gridGapPx: 26,
+      tileRadiusPx: 26,
+      tilePaddingPx: 22,
+      placeholderFontSizePx: 20,
+      bottomPaddingPx: 28,
+      bottomTitleFontSizePx: 26,
+      bottomBodyFontSizePx: 18,
+    };
+  }
+
+  if (screenWidth >= 1920) {
+    return {
+      titleFontSizePx: 48,
+      bodyFontSizePx: 15,
+      gridGapPx: 20,
+      tileRadiusPx: 22,
+      tilePaddingPx: 18,
+      placeholderFontSizePx: 16,
+      bottomPaddingPx: 22,
+      bottomTitleFontSizePx: 22,
+      bottomBodyFontSizePx: 15,
+    };
+  }
+
+  return {
+    titleFontSizePx: 32,
+    bodyFontSizePx: 12,
+    gridGapPx: 14,
+    tileRadiusPx: 18,
+    tilePaddingPx: 14,
+    placeholderFontSizePx: 13,
+    bottomPaddingPx: 16,
+    bottomTitleFontSizePx: 18,
+    bottomBodyFontSizePx: 12,
+  };
+};
+
 const FARM_MODEL_URL = "/presentation/farm.glb";
 
 const FarmModel = ({
@@ -787,6 +841,7 @@ export default function PresentationPage() {
   const [slide10Sizing, setSlide10Sizing] = useState<Slide10Sizing>(() => computeSlide10Sizing(1280));
   const [slide11Sizing, setSlide11Sizing] = useState<Slide11Sizing>(() => computeSlide11Sizing(1280));
   const [slide12Sizing, setSlide12Sizing] = useState<Slide12Sizing>(() => computeSlide12Sizing(1280));
+  const [slide13Sizing, setSlide13Sizing] = useState<Slide13Sizing>(() => computeSlide13Sizing(1280));
   const [slide6AutoRotate, setSlide6AutoRotate] = useState(false);
   const [slide8HintVisible, setSlide8HintVisible] = useState(true);
 
@@ -930,6 +985,11 @@ export default function PresentationPage() {
         subtitle: "Сильные и слабые стороны",
         bullets: ["Сильные стороны", "Слабые стороны", "Возможности", "Угрозы"],
       },
+      {
+        title: "Результаты и особенность",
+        subtitle: "Итоги проекта и ключевое отличие",
+        bullets: [],
+      },
     ],
     [],
   );
@@ -996,6 +1056,7 @@ export default function PresentationPage() {
       setSlide10Sizing(computeSlide10Sizing(screenWidth));
       setSlide11Sizing(computeSlide11Sizing(screenWidth));
       setSlide12Sizing(computeSlide12Sizing(screenWidth));
+      setSlide13Sizing(computeSlide13Sizing(screenWidth));
       setMonitorUnsupported(!isSupported(screenWidth, screenHeight));
     };
 
@@ -1161,6 +1222,18 @@ export default function PresentationPage() {
     bodyFontSizePx: slide12BodyFontSizePx,
     bodyLineHeight: slide12BodyLineHeight,
   } = slide12Sizing;
+
+  const {
+    titleFontSizePx: slide13TitleFontSizePx,
+    bodyFontSizePx: slide13BodyFontSizePx,
+    gridGapPx: slide13GridGapPx,
+    tileRadiusPx: slide13TileRadiusPx,
+    tilePaddingPx: slide13TilePaddingPx,
+    placeholderFontSizePx: slide13PlaceholderFontSizePx,
+    bottomPaddingPx: slide13BottomPaddingPx,
+    bottomTitleFontSizePx: slide13BottomTitleFontSizePx,
+    bottomBodyFontSizePx: slide13BottomBodyFontSizePx,
+  } = slide13Sizing;
 
   useEffect(() => {
     setBrandPinned(slideIndex > 1);
@@ -2896,6 +2969,119 @@ export default function PresentationPage() {
                               </div>
                             ))}
                           </div>
+                        </div>
+                      </div>
+                    </article>
+                  );
+                }
+
+                if (index === 12) {
+                  const slide13Tiles = [
+                    { type: "image", key: "image-1" },
+                    {
+                      type: "text",
+                      key: "text-1",
+                      title: "Результат 1",
+                      text: "Создание полностью функциональной фермы с регулируемым климатом.",
+                    },
+                    { type: "image", key: "image-2" },
+                    {
+                      type: "text",
+                      key: "text-2",
+                      title: "Результат 2",
+                      text: "Разработка расширяемой платформы для управления фермой и просмотра этой презентации.",
+                    },
+                    { type: "image", key: "image-3" },
+                    {
+                      type: "text",
+                      key: "text-3",
+                      title: "Результат 3",
+                      text: "Дообучение ИИ под наши нужды для управления фермой.",
+                    },
+                  ] as const;
+
+                  const slide13TileTitleFontSizePx = Math.round(slide13BodyFontSizePx * 1.12);
+
+                  return (
+                    <article
+                      key="results-slide"
+                      className={`relative flex h-full w-full shrink-0 flex-col min-h-0 px-[clamp(1.25rem,3.2vw,4.5rem)] py-[clamp(1.25rem,2.6vw,3.5rem)]${slideActiveClass}`}
+                    >
+                      <div
+                        className="mx-auto flex h-full w-full max-w-[min(1700px,96%)] flex-1 flex-col min-h-0"
+                        style={{ gap: `${slide13GridGapPx}px` }}
+                      >
+                        <h2
+                          className="fade-up font-semibold tracking-tight text-slate-100"
+                          style={{ fontSize: `${slide13TitleFontSizePx}px`, lineHeight: 1.1 }}
+                        >
+                          Результатами проекта являются:
+                        </h2>
+
+                        <div
+                          className="grid flex-1 min-h-0"
+                          style={{
+                            gridTemplateColumns: "repeat(3, minmax(0, 1fr))",
+                            gridTemplateRows: "repeat(2, minmax(0, 1fr))",
+                            gap: `${slide13GridGapPx}px`,
+                          }}
+                        >
+                          {slide13Tiles.map((tile, tileIndex) => {
+                            if (tile.type === "image") {
+                              return (
+                                <div
+                                  key={tile.key}
+                                  className="placeholder-shimmer reveal-stagger flex items-center justify-center border border-dashed border-white/15 bg-white/5 text-center text-slate-200/70"
+                                  style={{
+                                    borderRadius: `${slide13TileRadiusPx}px`,
+                                    padding: `${slide13TilePaddingPx}px`,
+                                    fontSize: `${slide13PlaceholderFontSizePx}px`,
+                                    animationDelay: `${120 + tileIndex * 80}ms`,
+                                  }}
+                                >
+                                  В процессе создания
+                                </div>
+                              );
+                            }
+
+                            return (
+                              <div
+                                key={tile.key}
+                                className="reveal-stagger flex flex-col border border-white/10 bg-white/5 text-slate-100/90"
+                                style={{
+                                  borderRadius: `${slide13TileRadiusPx}px`,
+                                  padding: `${slide13TilePaddingPx}px`,
+                                  animationDelay: `${120 + tileIndex * 80}ms`,
+                                }}
+                              >
+                                <div className="font-semibold text-slate-100" style={{ fontSize: `${slide13TileTitleFontSizePx}px` }}>
+                                  {tile.title}
+                                </div>
+                                <p className="mt-2" style={{ fontSize: `${slide13BodyFontSizePx}px`, lineHeight: 1.45 }}>
+                                  {tile.text}
+                                </p>
+                              </div>
+                            );
+                          })}
+                        </div>
+
+                        <div
+                          className="fade-up border border-white/10 text-slate-100"
+                          style={{
+                            borderRadius: `${slide13TileRadiusPx}px`,
+                            padding: `${slide13BottomPaddingPx}px`,
+                            background: "linear-gradient(135deg, #0b2b57, #1cc7ff)",
+                            animationDelay: "200ms",
+                          }}
+                        >
+                          <div className="font-semibold" style={{ fontSize: `${slide13BottomTitleFontSizePx}px`, lineHeight: 1.2 }}>
+                            Особенности
+                          </div>
+                          <p className="mt-3 text-slate-100/90" style={{ fontSize: `${slide13BottomBodyFontSizePx}px`, lineHeight: 1.45 }}>
+                            Особенностью нашего проекта является полный доступ ИИ к управлению климатом фермы. К сожалению, ИИ
+                            сейчас внедряется только в электронные сервисы — это легче и быстрее, из-за этого создание и
+                            проектирование таких проектов особенно востребовано сейчас.
+                          </p>
                         </div>
                       </div>
                     </article>

@@ -41,6 +41,20 @@
   pointer-events: none;
 }
 
+.placeholder-shimmer {
+  position: relative;
+  overflow: hidden;
+}
+
+.placeholder-shimmer::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  transform: translateX(-120%);
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.18), transparent);
+  pointer-events: none;
+}
+
 .parallax-image {
   transition: transform 300ms ease;
   transform-origin: center;
@@ -85,6 +99,10 @@
 .slide-animate .row-sweep::after {
   animation: rowSweep 1.4s ease forwards;
   animation-delay: var(--row-delay, 0ms);
+}
+
+.slide-animate .placeholder-shimmer::after {
+  animation: placeholderSweep 2.8s ease-in-out infinite;
 }
 
 .slide-animate .scroll-hint {
@@ -161,6 +179,15 @@
   }
 }
 
+@keyframes placeholderSweep {
+  from {
+    transform: translateX(-120%);
+  }
+  to {
+    transform: translateX(120%);
+  }
+}
+
 @keyframes hintBounce {
   0%,
   100% {
@@ -179,6 +206,7 @@
   .pulse-border,
   .gradient-shift,
   .row-sweep::after,
+  .placeholder-shimmer::after,
   .parallax-image,
   .scroll-hint {
     animation: none !important;
