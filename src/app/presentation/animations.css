@@ -15,7 +15,7 @@
 .pulse-ring::after {
   content: "";
   position: absolute;
-  inset: -6px;
+  inset: -10px;
   border-radius: inherit;
   border: 1px solid rgba(56, 189, 248, 0.35);
   opacity: 0;
@@ -85,7 +85,7 @@
 }
 
 .slide-animate .pulse-ring::after {
-  animation: pulseRing 6s ease-out infinite;
+  animation: pulseRing 3.8s ease-out infinite;
 }
 
 .slide-animate .pulse-border {
@@ -140,11 +140,11 @@
   }
   70% {
     opacity: 0;
-    transform: scale(1.2);
+    transform: scale(1.35);
   }
   100% {
     opacity: 0;
-    transform: scale(1.2);
+    transform: scale(1.35);
   }
 }
 

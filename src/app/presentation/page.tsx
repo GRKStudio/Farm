@@ -7,14 +7,13 @@ import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from "rea
 import { Canvas } from "@react-three/fiber";
 import { Bounds, Clone, OrbitControls, useGLTF } from "@react-three/drei";
 import ChromaGrid from "@/components/ChromaGrid";
+import DarkVeil from "@/components/DarkVeil";
 import FuzzyText from "@/components/FuzzyText";
 import { MagicBentoCard, MagicBentoSpotlight } from "@/components/MagicBento";
 import { Bot, Globe, Infinity, Layers, LineChart, MessageCircle, ShieldCheck, SlidersHorizontal, Sparkles } from "lucide-react";
 import QRCode from "react-qr-code";
 import codcLogoPng from "./photo_2025-12-12_17-04-36.png";
 import quantLogoPng from "./quantLogo.png";
-import test1Png from "./test1.png";
-import test2Png from "./test2.png";
 import "./animations.css";
 
 const INTRO_LINE_FONT_SIZE = "clamp(20px, 4vmin, 64px)";
@@ -708,12 +707,12 @@ const computeSlide12Sizing = (screenWidth: number): Slide12Sizing => {
 const computeSlide13Sizing = (screenWidth: number): Slide13Sizing => {
   if (screenWidth >= 2440) {
     return {
-      titleFontSizePx: 58,
-      bodyFontSizePx: 18,
+      titleFontSizePx: 66,
+      bodyFontSizePx: 20,
       gridGapPx: 26,
       tileRadiusPx: 26,
       tilePaddingPx: 22,
-      placeholderFontSizePx: 20,
+      placeholderFontSizePx: 22,
       bottomPaddingPx: 28,
       bottomTitleFontSizePx: 26,
       bottomBodyFontSizePx: 18,
@@ -722,12 +721,12 @@ const computeSlide13Sizing = (screenWidth: number): Slide13Sizing => {
 
   if (screenWidth >= 1920) {
     return {
-      titleFontSizePx: 48,
-      bodyFontSizePx: 15,
+      titleFontSizePx: 54,
+      bodyFontSizePx: 17,
       gridGapPx: 20,
       tileRadiusPx: 22,
       tilePaddingPx: 18,
-      placeholderFontSizePx: 16,
+      placeholderFontSizePx: 19,
       bottomPaddingPx: 22,
       bottomTitleFontSizePx: 22,
       bottomBodyFontSizePx: 15,
@@ -1855,7 +1854,7 @@ export default function PresentationPage() {
                               }}
                             >
                               <img
-                                src={test1Png.src}
+                                src="/presentation/photo_2025-12-24_22-03-19.png"
                                 alt=""
                                 style={{
                                   width: "100%",
@@ -1898,7 +1897,7 @@ export default function PresentationPage() {
                               }}
                             >
                               <img
-                                src={test2Png.src}
+                                src="/presentation/Nick.jpg"
                                 alt=""
                                 style={{
                                   width: "100%",
@@ -3079,6 +3078,25 @@ export default function PresentationPage() {
                         </h2>
 
                         <div
+                          className="fade-up border border-white/10 text-slate-100"
+                          style={{
+                            borderRadius: `${slide13TileRadiusPx}px`,
+                            padding: `${slide13BottomPaddingPx}px`,
+                            background: "linear-gradient(135deg, #0b2b57, #1cc7ff)",
+                            animationDelay: "200ms",
+                          }}
+                        >
+                          <div className="font-semibold" style={{ fontSize: `${slide13BottomTitleFontSizePx}px`, lineHeight: 1.2 }}>
+                            Особенности
+                          </div>
+                          <p className="mt-3 text-slate-100/90" style={{ fontSize: `${slide13BottomBodyFontSizePx}px`, lineHeight: 1.45 }}>
+                            Особенностью нашего проекта является полный доступ ИИ к управлению климатом фермы. К сожалению, ИИ
+                            сейчас внедряется только в электронные сервисы — это легче и быстрее, из-за этого создание и
+                            проектирование таких проектов особенно востребовано сейчас.
+                          </p>
+                        </div>
+
+                        <div
                           className="grid flex-1 min-h-0"
                           style={{
                             gridTemplateColumns: "repeat(3, minmax(0, 1fr))",
@@ -3124,58 +3142,12 @@ export default function PresentationPage() {
                             );
                           })}
                         </div>
-
-                        <div
-                          className="fade-up border border-white/10 text-slate-100"
-                          style={{
-                            borderRadius: `${slide13TileRadiusPx}px`,
-                            padding: `${slide13BottomPaddingPx}px`,
-                            background: "linear-gradient(135deg, #0b2b57, #1cc7ff)",
-                            animationDelay: "200ms",
-                          }}
-                        >
-                          <div className="font-semibold" style={{ fontSize: `${slide13BottomTitleFontSizePx}px`, lineHeight: 1.2 }}>
-                            Особенности
-                          </div>
-                          <p className="mt-3 text-slate-100/90" style={{ fontSize: `${slide13BottomBodyFontSizePx}px`, lineHeight: 1.45 }}>
-                            Особенностью нашего проекта является полный доступ ИИ к управлению климатом фермы. К сожалению, ИИ
-                            сейчас внедряется только в электронные сервисы — это легче и быстрее, из-за этого создание и
-                            проектирование таких проектов особенно востребовано сейчас.
-                          </p>
-                        </div>
                       </div>
                     </article>
                   );
                 }
 
                 if (index === 13) {
-                  const slide14BackgroundItems = [
-                    {
-                      title: "A-Farm",
-                      image: "/presentation/plywood.jpg",
-                    },
-                    {
-                      title: "AI",
-                      image: "/presentation/pla.jpg",
-                    },
-                    {
-                      title: "Sensors",
-                      image: "/presentation/sensors.png",
-                    },
-                    {
-                      title: "Dashboard",
-                      image: "/presentation/esp32.jpg",
-                    },
-                    {
-                      title: "Automation",
-                      image: "/presentation/cnc.jpg",
-                    },
-                    {
-                      title: "Control",
-                      image: "/presentation/tools.jpg",
-                    },
-                  ];
-
                   const slide14QrLabelFontSizePx = Math.max(12, slide14SubtitleFontSizePx - 2);
 
                   return (
@@ -3183,22 +3155,7 @@ export default function PresentationPage() {
                       key="final-slide"
                       className={`relative flex h-full w-full shrink-0 flex-col min-h-0 px-[clamp(1.25rem,3.2vw,4.5rem)] py-[clamp(1.25rem,2.6vw,3.5rem)]${slideActiveClass}`}
                     >
-                      <div className="pointer-events-none absolute inset-0 z-0 flex items-center justify-center opacity-25 blur-[1px]">
-                        <div className="w-[min(1400px,90%)]">
-                          <ChromaGrid
-                            items={slide14BackgroundItems}
-                            columns={3}
-                            gapPx={16}
-                            radiusPx={20}
-                            imageHeightPx={120}
-                            cardMinHeightPx={160}
-                            paddingX={14}
-                            paddingY={10}
-                            titleFontSizePx={12}
-                            bodyFontSizePx={10}
-                          />
-                        </div>
-                      </div>
+                      <DarkVeil className="z-0" />
 
                       <div className="relative z-10 mx-auto flex h-full w-full max-w-[min(1200px,92%)] flex-1 flex-col items-center justify-center text-center">
                         <MagicBentoSpotlight gridRef={slide14BentoRef} cardSelector=".magic-bento-card" />
