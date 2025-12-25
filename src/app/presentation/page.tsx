@@ -14,8 +14,6 @@ import { Bot, Globe, Infinity, Layers, LineChart, MessageCircle, ShieldCheck, Sl
 import QRCode from "react-qr-code";
 import codcLogoPng from "./photo_2025-12-12_17-04-36.png";
 import quantLogoPng from "./quantLogo.png";
-import test1Png from "./test1.png";
-import test2Png from "./test2.png";
 import "./animations.css";
 
 const INTRO_LINE_FONT_SIZE = "clamp(20px, 4vmin, 64px)";
@@ -1856,7 +1854,7 @@ export default function PresentationPage() {
                               }}
                             >
                               <img
-                                src={test1Png.src}
+                                src="/presentation/photo_2025-12-24_22-03-19.png"
                                 alt=""
                                 style={{
                                   width: "100%",
@@ -1899,7 +1897,7 @@ export default function PresentationPage() {
                               }}
                             >
                               <img
-                                src={test2Png.src}
+                                src="/presentation/Nick.jpg"
                                 alt=""
                                 style={{
                                   width: "100%",
@@ -3080,6 +3078,25 @@ export default function PresentationPage() {
                         </h2>
 
                         <div
+                          className="fade-up border border-white/10 text-slate-100"
+                          style={{
+                            borderRadius: `${slide13TileRadiusPx}px`,
+                            padding: `${slide13BottomPaddingPx}px`,
+                            background: "linear-gradient(135deg, #0b2b57, #1cc7ff)",
+                            animationDelay: "200ms",
+                          }}
+                        >
+                          <div className="font-semibold" style={{ fontSize: `${slide13BottomTitleFontSizePx}px`, lineHeight: 1.2 }}>
+                            Особенности
+                          </div>
+                          <p className="mt-3 text-slate-100/90" style={{ fontSize: `${slide13BottomBodyFontSizePx}px`, lineHeight: 1.45 }}>
+                            Особенностью нашего проекта является полный доступ ИИ к управлению климатом фермы. К сожалению, ИИ
+                            сейчас внедряется только в электронные сервисы — это легче и быстрее, из-за этого создание и
+                            проектирование таких проектов особенно востребовано сейчас.
+                          </p>
+                        </div>
+
+                        <div
                           className="grid flex-1 min-h-0"
                           style={{
                             gridTemplateColumns: "repeat(3, minmax(0, 1fr))",
@@ -3124,25 +3141,6 @@ export default function PresentationPage() {
                               </div>
                             );
                           })}
-                        </div>
-
-                        <div
-                          className="fade-up border border-white/10 text-slate-100"
-                          style={{
-                            borderRadius: `${slide13TileRadiusPx}px`,
-                            padding: `${slide13BottomPaddingPx}px`,
-                            background: "linear-gradient(135deg, #0b2b57, #1cc7ff)",
-                            animationDelay: "200ms",
-                          }}
-                        >
-                          <div className="font-semibold" style={{ fontSize: `${slide13BottomTitleFontSizePx}px`, lineHeight: 1.2 }}>
-                            Особенности
-                          </div>
-                          <p className="mt-3 text-slate-100/90" style={{ fontSize: `${slide13BottomBodyFontSizePx}px`, lineHeight: 1.45 }}>
-                            Особенностью нашего проекта является полный доступ ИИ к управлению климатом фермы. К сожалению, ИИ
-                            сейчас внедряется только в электронные сервисы — это легче и быстрее, из-за этого создание и
-                            проектирование таких проектов особенно востребовано сейчас.
-                          </p>
                         </div>
                       </div>
                     </article>
